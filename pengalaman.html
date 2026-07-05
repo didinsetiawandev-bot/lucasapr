@@ -112,7 +112,9 @@
     /* Light Mode Card specific text colors */
     body.light-theme .card-achievement,
     body.light-theme .card-cert {
-      box-shadow: 0 8px 30px rgba(128, 0, 128, 0.08);
+      background: var(--surface); /* Set light background */
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
     }
     body.light-theme .card-achievement .title,
     body.light-theme .card-cert .title {
@@ -125,6 +127,10 @@
     body.light-theme .card-achievement .year,
     body.light-theme .card-cert .year {
       color: var(--accent-orchid);
+    }
+    body.light-theme .card-achievement .desc,
+    body.light-theme .card-cert .desc {
+      color: var(--text-secondary);
     }
 
     /* Light Mode Scrollbar overrides */
@@ -1929,6 +1935,12 @@
       if (expCont) {
         expCont.innerHTML = '';
         (data.experience || []).forEach(exp => renderExperienceCard(exp, expCont));
+      }
+
+      // Update footer year dynamically
+      const footerYear = document.getElementById('footer-year');
+      if (footerYear) {
+        footerYear.innerText = new Date().getFullYear();
       }
 
       if (loader) loader.classList.add('fade-out');

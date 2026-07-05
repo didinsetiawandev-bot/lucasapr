@@ -369,6 +369,12 @@ ${buildNavbar('pengalaman')}
         (data.experience || []).forEach(exp => renderExperienceCard(exp, expCont));
       }
 
+      // Update footer year dynamically
+      const footerYear = document.getElementById('footer-year');
+      if (footerYear) {
+        footerYear.innerText = new Date().getFullYear();
+      }
+
       if (loader) loader.classList.add('fade-out');
       initScrollAnimations();
     }
