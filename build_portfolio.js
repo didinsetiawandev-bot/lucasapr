@@ -106,11 +106,6 @@ const portfolioHtml = `<!DOCTYPE html>
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-family: var(--font-mono);
-    .portfolio-hero-back {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       font-size: 13px;
       font-weight: 500;
       color: var(--text-secondary);
