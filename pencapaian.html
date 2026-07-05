@@ -1058,6 +1058,32 @@
       line-height: 1.6;
     }
 
+    .card-experience.has-gallery {
+      cursor: pointer;
+    }
+    .card-experience.has-gallery:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 28px rgba(218, 112, 214, 0.15);
+    }
+
+    .exp-gallery-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent-orchid, #DA70D6);
+      background: rgba(218, 112, 214, 0.1);
+      border: 1px solid rgba(218, 112, 214, 0.25);
+      border-radius: 20px;
+      padding: 3px 10px;
+    }
+
+    #slideshow-img {
+      transition: opacity 0.15s ease;
+    }
+
     /* ── Kontak Section ────────────────────────── */
     .kontak-card {
       text-align: center;
@@ -1469,6 +1495,26 @@
         <div id="modal-caption" class="image-modal-caption" style="margin-top: 0; max-width: none;"></div>
         <a id="modal-download-btn" href="#" target="_blank" class="btn btn-primary" style="display: none; padding: 6px 14px; font-size: 13px; border-radius: 20px; white-space: nowrap;">Unduh</a>
       </div>
+    </div>
+  </div>
+
+  <!-- Experience Slideshow Modal -->
+  <div id="slideshow-modal" class="image-modal-overlay" aria-hidden="true" style="z-index: 9999;">
+    <div class="slideshow-modal-content" style="position:relative; background: var(--surface, #1e1e2e); border-radius: 20px; padding: 2rem; max-width: 720px; width: 94vw; box-shadow: 0 24px 80px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 1rem;">
+      <button id="slideshow-close-btn" class="image-modal-close" aria-label="Tutup">&times;</button>
+      <div id="slideshow-exp-info" style="text-align: center; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <span id="slideshow-year" style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--accent-orchid, #DA70D6); display: block; margin-bottom: 4px;"></span>
+        <h3 id="slideshow-title" style="font-size: 1.25rem; font-weight: 700; margin: 0 0 4px; color: var(--text-primary, #fff);"></h3>
+        <p id="slideshow-role" style="font-size: 13px; color: var(--text-secondary, #aaa); margin: 0;"></p>
+      </div>
+      <div style="position: relative; width: 100%;">
+        <img id="slideshow-img" src="" alt="Dokumentasi" style="width: 100%; max-height: 420px; object-fit: contain; border-radius: 12px; background: rgba(0,0,0,0.3); display: block;">
+        <!-- Nav arrows -->
+        <button id="slideshow-prev" aria-label="Sebelumnya" style="position:absolute; top:50%; left:-16px; transform:translateY(-50%); background:rgba(0,0,0,0.6); border:none; color:#fff; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); transition: background 0.2s;">&#8249;</button>
+        <button id="slideshow-next" aria-label="Berikutnya" style="position:absolute; top:50%; right:-16px; transform:translateY(-50%); background:rgba(0,0,0,0.6); border:none; color:#fff; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); transition: background 0.2s;">&#8250;</button>
+      </div>
+      <div id="slideshow-dots" style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;"></div>
+      <p id="slideshow-counter" style="text-align:center; font-size: 12px; color: var(--text-muted, #666); margin: 0;"></p>
     </div>
   </div>
 

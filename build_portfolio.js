@@ -253,13 +253,27 @@ ${buildNavbar('portofolio')}
         <h2 class="section-heading font-display">Pencapaian &amp; Sertifikat</h2>
         <div class="pencapaian-grid">
           <div class="pencapaian-column">
-            <h3>🏆 Pencapaian</h3>
+            <h3>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: text-bottom; margin-right: 6px; color: var(--accent-orchid);">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              Pencapaian
+            </h3>
             <div class="cards-list" id="prestasi-list">
               <p style="opacity:0.5;font-size:14px;">Memuat data...</p>
             </div>
           </div>
           <div class="pencapaian-column">
-            <h3>📜 Sertifikat</h3>
+            <h3>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: text-bottom; margin-right: 6px; color: var(--accent-orchid);">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+              Sertifikat
+            </h3>
             <div class="cards-list" id="sertifikat-list">
               <p style="opacity:0.5;font-size:14px;">Memuat data...</p>
             </div>
@@ -346,6 +360,8 @@ ${buildNavbar('portofolio')}
         (data.experience || []).forEach(exp => {
           const item = document.createElement('article');
           item.className = 'card-experience reveal';
+          const imgUrls = (exp.images || '').split(',').map(u => u.trim()).filter(u => u && u !== '#');
+          const hasImgs = imgUrls.length > 0;
           item.innerHTML = \`
             <div class="year-col">\${exp.year||''}</div>
             <div class="divider"></div>
@@ -354,7 +370,12 @@ ${buildNavbar('portofolio')}
               <div class="role">\${exp.role||''}</div>
               <div class="org">\${exp.org||''}</div>
               <p class="desc">\${exp.description||''}</p>
+              \${hasImgs ? \`<span class="exp-gallery-hint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> \${imgUrls.length} foto dokumentasi</span>\` : ''}
             </div>\`;
+          if (hasImgs) {
+            item.classList.add('has-gallery');
+            item.addEventListener('click', () => openSlideshowModal(exp, imgUrls));
+          }
           expCont.appendChild(item);
         });
       }
@@ -408,6 +429,53 @@ ${buildNavbar('portofolio')}
     if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeImageModal);
     if (imageModal) imageModal.addEventListener('click', e => { if(e.target===imageModal) closeImageModal(); });
     document.addEventListener('keydown', e => { if(e.key==='Escape') closeImageModal(); });
+
+    // ── Slideshow Modal ────────────────────────────────────────────────────
+    const slideshowModal  = document.getElementById('slideshow-modal');
+    const slideshowImg    = document.getElementById('slideshow-img');
+    const slideshowTitle  = document.getElementById('slideshow-title');
+    const slideshowRole   = document.getElementById('slideshow-role');
+    const slideshowYear   = document.getElementById('slideshow-year');
+    const slideshowCounter= document.getElementById('slideshow-counter');
+    const slideshowDots   = document.getElementById('slideshow-dots');
+    const slideshowPrev   = document.getElementById('slideshow-prev');
+    const slideshowNext   = document.getElementById('slideshow-next');
+    const slideshowClose  = document.getElementById('slideshow-close-btn');
+    let _ssImages = [], _ssIndex = 0;
+    function getRawImageUrl2(url) {
+      if (!url) return url;
+      const m = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m) return \`https://drive.google.com/thumbnail?id=\${m[1]}&sz=w1200\`;
+      return url;
+    }
+    function ssUpdateSlide(idx) {
+      _ssIndex = idx;
+      if (slideshowImg) { slideshowImg.style.opacity='0'; setTimeout(()=>{ slideshowImg.src=getRawImageUrl2(_ssImages[idx]); slideshowImg.style.opacity='1'; },150); }
+      if (slideshowCounter) slideshowCounter.innerText=\`\${idx+1} / \${_ssImages.length}\`;
+      Array.from(slideshowDots ? slideshowDots.children : []).forEach((d,i)=>{ d.style.background=i===idx?'var(--accent-orchid,#DA70D6)':'rgba(255,255,255,0.25)'; d.style.transform=i===idx?'scale(1.3)':'scale(1)'; });
+      if(slideshowPrev) slideshowPrev.style.display=_ssImages.length>1?'flex':'none';
+      if(slideshowNext) slideshowNext.style.display=_ssImages.length>1?'flex':'none';
+    }
+    function openSlideshowModal(exp, imgUrls) {
+      _ssImages = imgUrls;
+      if(slideshowTitle) slideshowTitle.innerText=exp.title||'';
+      if(slideshowRole)  slideshowRole.innerText=\`\${exp.role||''}\${exp.org?' · '+exp.org:''}\`;
+      if(slideshowYear)  slideshowYear.innerText=exp.year||'';
+      if(slideshowDots){ slideshowDots.innerHTML=''; imgUrls.forEach((_,i)=>{ const d=document.createElement('div'); d.style.cssText='width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.25);cursor:pointer;transition:all 0.2s;'; d.addEventListener('click',()=>ssUpdateSlide(i)); slideshowDots.appendChild(d); }); }
+      ssUpdateSlide(0);
+      if(slideshowImg) slideshowImg.style.opacity='1';
+      if(slideshowModal){ slideshowModal.classList.add('show'); slideshowModal.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; }
+    }
+    function closeSlideshowModal() {
+      if(!slideshowModal) return;
+      slideshowModal.classList.remove('show'); slideshowModal.setAttribute('aria-hidden','true'); document.body.style.overflow='';
+      setTimeout(()=>{ if(slideshowImg) slideshowImg.src=''; },300);
+    }
+    if(slideshowClose) slideshowClose.addEventListener('click',closeSlideshowModal);
+    if(slideshowModal) slideshowModal.addEventListener('click',e=>{ if(e.target===slideshowModal) closeSlideshowModal(); });
+    if(slideshowPrev)  slideshowPrev.addEventListener('click',()=>ssUpdateSlide((_ssIndex-1+_ssImages.length)%_ssImages.length));
+    if(slideshowNext)  slideshowNext.addEventListener('click',()=>ssUpdateSlide((_ssIndex+1)%_ssImages.length));
+    document.addEventListener('keydown',e=>{ if(!slideshowModal||!slideshowModal.classList.contains('show')) return; if(e.key==='ArrowLeft') ssUpdateSlide((_ssIndex-1+_ssImages.length)%_ssImages.length); if(e.key==='ArrowRight') ssUpdateSlide((_ssIndex+1)%_ssImages.length); if(e.key==='Escape') closeSlideshowModal(); });
 
     // ── Fast Loader — fetch skills + achievements + experience ────────────
     async function initGoogleSheets() {
