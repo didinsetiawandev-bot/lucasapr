@@ -717,7 +717,13 @@
     }
 
     .identity-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.05);
       border-top: 3px solid var(--accent-orchid) !important;
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+      padding: 1.75rem;
     }
 
     .identity-row {
@@ -894,11 +900,13 @@
 
     /* Achievements */
     .card-achievement {
-      background: var(--warm-dark);         /* #770737 Mulberry */
-      border-left: 3px solid var(--accent-orchid); /* Orchid accent stripe */
-      border-radius: 0 12px 12px 0;
+      background: linear-gradient(135deg, rgba(119, 7, 55, 0.5), rgba(48, 25, 52, 0.7));
+      border: 1px solid rgba(255,255,255,0.05);
+      border-left: 3px solid var(--accent-orchid);
+      border-radius: 4px 12px 12px 4px;
+      backdrop-filter: blur(8px);
       padding: 18px 20px;
-      color: var(--light-thistle);          /* #D8BFD8 */
+      color: var(--light-thistle);
       transition: transform var(--transition-speed), box-shadow var(--transition-speed);
     }
 
@@ -935,11 +943,13 @@
 
     /* Certificates */
     .card-cert {
-      background: var(--warm-rose);         /* #AA336A Dark Pink */
-      border-left: 3px solid var(--light-violet); /* #CF9FFF accent */
-      border-radius: 0 12px 12px 0;
+      background: linear-gradient(135deg, rgba(170, 51, 106, 0.4), rgba(48, 25, 52, 0.6));
+      border: 1px solid rgba(255,255,255,0.05);
+      border-left: 3px solid var(--light-violet);
+      border-radius: 4px 12px 12px 4px;
+      backdrop-filter: blur(8px);
       padding: 18px 20px;
-      color: var(--light-periwinkle);       /* #CCCCFF */
+      color: var(--light-periwinkle);
       position: relative;
       transition: transform var(--transition-speed), box-shadow var(--transition-speed);
     }
@@ -1708,7 +1718,7 @@
       <div class="footer-content">
         <div class="footer-name">Lucah Sabrina Puspa Ratih</div>
         <div class="footer-sub">S1 Akuntansi · Universitas Diponegoro · Semarang</div>
-        <div class="footer-copy">© 2025 · Think in Numbers, Write with Emotion, and Dream Without Limits</div>
+        <div class="footer-copy">© <span id="footer-year">2025</span> · Think in Numbers, Write with Emotion, and Dream Without Limits</div>
       </div>
       <a href="https://www.linkedin.com/in/lspusparatih/" class="footer-link" target="_blank"
         rel="noopener noreferrer">LinkedIn ↗</a>

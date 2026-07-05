@@ -183,9 +183,12 @@
       const linkedinObj = data.social.find(s => s && s.platform && s.platform.toLowerCase() === 'linkedin');
       const linkedinUrl = linkedinObj ? linkedinObj.url : '#';
       document.getElementById('nav-linkedin-link').setAttribute('href', linkedinUrl);
-      document.getElementById('hero-linkedin-btn').setAttribute('href', linkedinUrl);
-      if (document.getElementById('kontak-linkedin-btn')) {
-        document.getElementById('kontak-linkedin-btn').setAttribute('href', linkedinUrl);
+      
+      const kontakLi = document.getElementById('kontak-linkedin-btn');
+      if (kontakLi) {
+        kontakLi.setAttribute('href', linkedinUrl);
+        const label = kontakLi.querySelector('.btn-label');
+        if (label && linkedinObj && linkedinObj.label) label.innerText = linkedinObj.label;
       }
 
       const instagramObj = data.social.find(s => s && s.platform && s.platform.toLowerCase() === 'instagram');
@@ -193,6 +196,8 @@
       if (igBtn) {
         if (instagramObj) {
           igBtn.setAttribute('href', instagramObj.url);
+          const label = igBtn.querySelector('.btn-label');
+          if (label && instagramObj.label) label.innerText = instagramObj.label;
           igBtn.style.display = 'inline-flex';
         } else {
           igBtn.style.display = 'none';
@@ -202,6 +207,11 @@
       const emailBtn = document.getElementById('kontak-email-btn');
       if (emailBtn) {
         emailBtn.setAttribute('href', `mailto:${iden.email || ''}`);
+        const emailObj = data.social.find(s => s && s.platform && s.platform.toLowerCase() === 'email');
+        if (emailObj) {
+          const label = emailBtn.querySelector('.btn-label');
+          if (label && emailObj.label) label.innerText = emailObj.label;
+        }
       }
 
       const githubObj = data.social.find(s => s && s.platform && s.platform.toLowerCase() === 'github');

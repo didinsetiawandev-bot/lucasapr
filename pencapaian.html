@@ -717,7 +717,13 @@
     }
 
     .identity-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.05);
       border-top: 3px solid var(--accent-orchid) !important;
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+      padding: 1.75rem;
     }
 
     .identity-row {
@@ -894,11 +900,13 @@
 
     /* Achievements */
     .card-achievement {
-      background: var(--warm-dark);         /* #770737 Mulberry */
-      border-left: 3px solid var(--accent-orchid); /* Orchid accent stripe */
-      border-radius: 0 12px 12px 0;
+      background: linear-gradient(135deg, rgba(119, 7, 55, 0.5), rgba(48, 25, 52, 0.7));
+      border: 1px solid rgba(255,255,255,0.05);
+      border-left: 3px solid var(--accent-orchid);
+      border-radius: 4px 12px 12px 4px;
+      backdrop-filter: blur(8px);
       padding: 18px 20px;
-      color: var(--light-thistle);          /* #D8BFD8 */
+      color: var(--light-thistle);
       transition: transform var(--transition-speed), box-shadow var(--transition-speed);
     }
 
@@ -935,11 +943,13 @@
 
     /* Certificates */
     .card-cert {
-      background: var(--warm-rose);         /* #AA336A Dark Pink */
-      border-left: 3px solid var(--light-violet); /* #CF9FFF accent */
-      border-radius: 0 12px 12px 0;
+      background: linear-gradient(135deg, rgba(170, 51, 106, 0.4), rgba(48, 25, 52, 0.6));
+      border: 1px solid rgba(255,255,255,0.05);
+      border-left: 3px solid var(--light-violet);
+      border-radius: 4px 12px 12px 4px;
+      backdrop-filter: blur(8px);
       padding: 18px 20px;
-      color: var(--light-periwinkle);       /* #CCCCFF */
+      color: var(--light-periwinkle);
       position: relative;
       transition: transform var(--transition-speed), box-shadow var(--transition-speed);
     }
@@ -1535,13 +1545,27 @@
 
         <div class="pencapaian-grid">
           <div class="pencapaian-column">
-            <h3>🏆 Pencapaian</h3>
+            <h3>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: text-bottom; margin-right: 6px; color: var(--accent-orchid);">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              Pencapaian
+            </h3>
             <div class="cards-list" id="prestasi-list">
               <p style="opacity:0.5;font-size:14px;">Memuat data...</p>
             </div>
           </div>
           <div class="pencapaian-column">
-            <h3>📜 Sertifikat</h3>
+            <h3>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: text-bottom; margin-right: 6px; color: var(--accent-orchid);">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+              Sertifikat
+            </h3>
             <div class="cards-list" id="sertifikat-list">
               <p style="opacity:0.5;font-size:14px;">Memuat data...</p>
             </div>
@@ -1557,7 +1581,7 @@
       <div class="footer-content">
         <div class="footer-name">Lucah Sabrina Puspa Ratih</div>
         <div class="footer-sub">S1 Akuntansi · Universitas Diponegoro · Semarang</div>
-        <div class="footer-copy">© 2025 · Think in Numbers, Write with Emotion, and Dream Without Limits</div>
+        <div class="footer-copy">© <span id="footer-year">2025</span> · Think in Numbers, Write with Emotion, and Dream Without Limits</div>
       </div>
       <a href="https://www.linkedin.com/in/lspusparatih/" class="footer-link" target="_blank"
         rel="noopener noreferrer">LinkedIn ↗</a>
