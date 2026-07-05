@@ -2111,9 +2111,15 @@
       if (statAch) statAch.innerText = (prestasisCount || 2) + '+';
 
       // 2. Tentang Saya
+      const tentangHeading = document.getElementById('tentang-heading');
+      if (tentangHeading) {
+        tentangHeading.innerText = iden.bio_heading || 'Memadukan Ketajaman Analitis & Kepemimpinan Strategis.';
+      }
+
       const tentangBio = document.getElementById('tentang-bio');
-      if (tentangBio) tentangBio.innerText = iden.bio || '';
-      
+      if (tentangBio && iden.bio) {
+        tentangBio.innerText = iden.bio;
+      }
       const idenUniv = document.getElementById('identitas-univ');
       if (idenUniv) idenUniv.innerText = university;
       
