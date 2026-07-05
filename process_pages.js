@@ -57,6 +57,7 @@ function buildNavbar(activePage) {
       <nav class="nav-links">
         <a href="index.html#tentang" class="nav-link">Tentang</a>
         <a href="index.html#keahlian" class="nav-link">Keahlian</a>
+        <a href="portofolio.html" class="nav-link">Portofolio</a>
         <a href="pencapaian.html" class="nav-link${activePage === 'pencapaian' ? ' active' : ''}">Pencapaian</a>
         <a href="pengalaman.html" class="nav-link${activePage === 'pengalaman' ? ' active' : ''}">Pengalaman</a>
         <a href="index.html#kontak" class="nav-link">Kontak</a>
@@ -428,3 +429,4 @@ ${buildNavbar('pengalaman')}
 fs.writeFileSync('pengalaman.html', pengalamanHtml);
 
 console.log('✅ pencapaian.html and pengalaman.html rebuilt (fast, clean)!');
+
