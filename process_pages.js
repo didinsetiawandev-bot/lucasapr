@@ -1,41 +1,64 @@
+/**
+ * process_pages.js — Rebuild pencapaian.html & pengalaman.html from index.html
+ * 
+ * Key fixes:
+ *  1. pengalaman.html fetches ONLY the 'experience' tab (fast load)
+ *  2. pencapaian.html fetches ONLY the 'achievements' tab (fast load)
+ *  3. Both pages have the correct two-column or timeline layout
+ *  4. Both pages have the correct navbar with proper routing
+ *  5. Both pages have the footer
+ *  6. No duplicate <body> tags
+ */
 const fs = require('fs');
-
-// ─── HELPERS ──────────────────────────────────────────────────────────────────
-
-function extractBetween(html, startStr, endStr) {
-  const s = html.indexOf(startStr);
-  const e = html.indexOf(endStr, s);
-  if (s === -1 || e === -1) return '';
-  return html.substring(s, e + endStr.length);
-}
-
-function removeBetween(html, startStr, endStr) {
-  const s = html.indexOf(startStr);
-  const e = html.indexOf(endStr, s);
-  if (s === -1 || e === -1) return html;
-  return html.substring(0, s) + html.substring(e + endStr.length);
-}
-
-// ─── READ INDEX AS SOURCE ──────────────────────────────────────────────────────
 const idx = fs.readFileSync('index.html', 'utf8');
 
-// Extract key blocks from index.html
-const headBlock   = extractBetween(idx, '<head>', '</head>');
-const footerBlock = extractBetween(idx, '<!-- FOOTER -->', '</footer>');
-const scriptBlock = extractBetween(idx, '<!-- LOAD CONFIGURATION FILE -->', '</script>\n</body>');
+// ─── CSS: extract everything inside the single <style> block in <head>
+const cssStart = idx.indexOf('<style>');
+const cssEnd   = idx.indexOf('</style>') + 8;
+const cssBlock = idx.substring(cssStart, cssEnd);
 
-// Navbar for subpages — rewrite href anchors to correct targets
-function buildSubpageNavbar(currentPage) {
+// ─── FOOTER
+const footerStart = idx.indexOf('<!-- FOOTER -->');
+const footerEnd   = idx.indexOf('</footer>') + 9;
+const footerBlock = idx.substring(footerStart, footerEnd);
+
+// ─── Modal & overlay HTML (nebulas + modals + loader + toast)
+const modalsStart = idx.indexOf('<!-- Background Nebula Atmosphere -->');
+const modalsEnd   = idx.indexOf('</div>\n\n  <!-- Header Navigation -->', modalsStart) + 6;
+const modalsBlock = idx.substring(modalsStart, modalsEnd);
+
+// ─── DEFAULT_DATA block
+const ddStart = idx.indexOf('// GOOGLE SHEET INITIAL DATA');
+const ddEnd   = idx.indexOf('\n    // ─── JSONP LOADER');
+const defaultDataBlock = idx.substring(ddStart, ddEnd);
+
+// ─── JSONP Loader & parser
+const jsonpStart = idx.indexOf('// ─── JSONP LOADER');
+const jsonpEnd   = idx.indexOf('\n    function renderWebsite');
+const jsonpBlock = idx.substring(jsonpStart, jsonpEnd);
+
+// ─── Modal JS
+const modalJsStart = idx.indexOf('// Modal Image Preview Controls');
+const modalJsEnd   = idx.indexOf('\n    function closeImageModal') + 200; // include closeImageModal
+const modalJsEndActual = idx.indexOf('\n    }', modalJsEnd) + 6;  // closing brace of closeImageModal
+const modalJsBlock = idx.substring(modalJsStart, modalJsEndActual + 10);
+
+// ─── Common UI JS (theme, navbar scroll, hamburger, scroll animations)
+const uiJsStart = idx.indexOf('// Fade out loader & setup theme toggle');
+const uiJsEnd   = idx.lastIndexOf('</script>') + 9;
+const uiJsBlock = idx.substring(uiJsStart, uiJsEnd);
+
+// ─── Subpage navbar builder
+function buildNavbar(activePage) {
   return `  <!-- Header Navigation -->
   <header class="navbar">
     <div class="nav-container">
       <a href="index.html" class="nav-logo" id="nav-logo">Puspa</a>
-
       <nav class="nav-links">
         <a href="index.html#tentang" class="nav-link">Tentang</a>
         <a href="index.html#keahlian" class="nav-link">Keahlian</a>
-        <a href="pencapaian.html" class="nav-link${currentPage === 'pencapaian' ? ' active' : ''}">Pencapaian</a>
-        <a href="pengalaman.html" class="nav-link${currentPage === 'pengalaman' ? ' active' : ''}">Pengalaman</a>
+        <a href="pencapaian.html" class="nav-link${activePage === 'pencapaian' ? ' active' : ''}">Pencapaian</a>
+        <a href="pengalaman.html" class="nav-link${activePage === 'pengalaman' ? ' active' : ''}">Pengalaman</a>
         <a href="index.html#kontak" class="nav-link">Kontak</a>
         <a href="https://www.linkedin.com/in/lspusparatih/" id="nav-linkedin-link" class="nav-linkedin-btn"
           target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Profile">
@@ -47,31 +70,20 @@ function buildSubpageNavbar(currentPage) {
           </svg>
         </a>
       </nav>
-
-      <div class="nav-right-actions" style="display: flex; align-items: center; gap: 12px;">
+      <div class="nav-right-actions" style="display:flex;align-items:center;gap:12px;">
         <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Dark/Light Mode">
-          <!-- Sun Icon -->
           <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="5"/>
-            <line x1="12" y1="1" x2="12" y2="3"/>
-            <line x1="12" y1="21" x2="12" y2="23"/>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-            <line x1="1" y1="12" x2="3" y2="12"/>
-            <line x1="21" y1="12" x2="23" y2="12"/>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
           </svg>
-          <!-- Moon Icon -->
-          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
         </button>
-
         <button class="nav-toggle" id="menu-btn" aria-label="Toggle Mobile Menu">
-          <span class="bar"></span>
-          <span class="bar"></span>
-          <span class="bar"></span>
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
         </button>
       </div>
     </div>
@@ -89,74 +101,51 @@ function buildSubpageNavbar(currentPage) {
   </div>`;
 }
 
-// Common modals
-const modalsBlock = `  <!-- Background Nebula Atmosphere -->
-  <div class="nebula-1"></div>
-  <div class="nebula-2"></div>
-  <div class="nebula-3"></div>
+// ─── Theme init snippet
+const themeInitSnippet = `    // Theme initialization
+    (function() {
+      const savedTheme = localStorage.getItem('theme') || 'dark';
+      if (savedTheme === 'light') {
+        document.body.classList.add('light-theme');
+      }
+    })();`;
 
-  <!-- Certificate Image Preview Modal -->
-  <div id="image-modal" class="image-modal-overlay" aria-hidden="true">
-    <div class="image-modal-content">
-      <button class="image-modal-close" id="modal-close-btn" aria-label="Tutup Preview">&times;</button>
-      <img id="modal-img" src="" alt="Preview" style="display: none;">
-      <iframe id="modal-iframe" src="" style="display: none; width: 90vw; max-width: 900px; height: 75vh; border: none; border-radius: 12px; background: #fff;"></iframe>
-      <div style="display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 16px; width: 100%;">
-        <div id="modal-caption" class="image-modal-caption" style="margin-top: 0; max-width: none;"></div>
-        <a id="modal-download-btn" href="#" target="_blank" class="btn btn-primary" style="display: none; padding: 6px 14px; font-size: 13px; border-radius: 20px; white-space: nowrap;">Unduh</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Loading State Overlay -->
-  <div id="loader" class="loader-overlay">
-    <div class="loader-content">
-      <div class="pulse-dots">
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-      </div>
-      <p class="loader-text">Memuat portofolio...</p>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="toast-notification">
-    Menampilkan data offline. Perbarui Google Sheet untuk memuat data terbaru.
-  </div>`;
-
-// ─── BUILD pencapaian.html ─────────────────────────────────────────────────────
-const pencapaianContent = `<!DOCTYPE html>
+// ─────────────────────────────────────────────────────────────────────────────
+// BUILD: pencapaian.html  — only fetches 'achievements' tab
+// ─────────────────────────────────────────────────────────────────────────────
+const pencapaianHtml = `<!DOCTYPE html>
 <html lang="id">
-${headBlock.replace('<title>Lucah Sabrina Puspa Ratih — Portofolio</title>', '<title>Pencapaian & Sertifikat — Puspa</title>')}
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pencapaian &amp; Sertifikat — Puspa</title>
+  <meta name="description" content="Seluruh pencapaian dan sertifikat Lucah Sabrina Puspa Ratih.">
+  ${cssBlock}
+</head>
 
 <body>
 
 ${modalsBlock}
 
-${buildSubpageNavbar('pencapaian')}
+${buildNavbar('pencapaian')}
 
   <main>
-    <!-- PENCAPAIAN & SERTIFIKAT SECTION -->
-    <section id="pencapaian" class="reveal" style="padding-top: 7rem;">
+    <section id="pencapaian" class="reveal" style="padding-top: 7rem; min-height: 80vh;">
       <div class="container">
         <span class="section-eyebrow">Pencapaian &amp; Sertifikat</span>
         <h2 class="section-heading font-display">Pencapaian &amp; Sertifikat</h2>
 
         <div class="pencapaian-grid">
-          <!-- Left Column: Prestasi -->
           <div class="pencapaian-column">
             <h3>🏆 Pencapaian</h3>
             <div class="cards-list" id="prestasi-list">
-              <p style="opacity:0.5; font-size:14px;">Memuat data...</p>
+              <p style="opacity:0.5;font-size:14px;">Memuat data...</p>
             </div>
           </div>
-
-          <!-- Right Column: Sertifikat -->
           <div class="pencapaian-column">
             <h3>📜 Sertifikat</h3>
             <div class="cards-list" id="sertifikat-list">
-              <p style="opacity:0.5; font-size:14px;">Memuat data...</p>
+              <p style="opacity:0.5;font-size:14px;">Memuat data...</p>
             </div>
           </div>
         </div>
@@ -166,47 +155,150 @@ ${buildSubpageNavbar('pencapaian')}
 
   ${footerBlock}
 
-  ${scriptBlock
-    .replace('data.experience.slice(0, 3).forEach', 'data.experience.forEach')
-    // Show ALL achievements on this page (no slice)
-    .replace('prestasis.slice(0, 3).forEach', 'prestasis.forEach')
-    .replace('sertifikats.slice(0, 3).forEach', 'sertifikats.forEach')
-    // Remove the "Lihat seluruh" button logic for this page (it won't exist here)
-    .replace(/const btnMoreAch[\s\S]*?initScrollAnimations\(\);/, 'initScrollAnimations();')
-    // Remove experience-rendering block (not needed)
-    .replace(/\/\/ 6\. Experience Timeline Rendering[\s\S]*?initScrollAnimations\(\);/, 'initScrollAnimations();')
-  }
+  <!-- LOAD CONFIGURATION FILE -->
+  <script src="config.js"></script>
+
+  <script>
+    ${themeInitSnippet}
+
+    ${defaultDataBlock}
+
+    ${jsonpBlock}
+
+    // ─── RENDER ACHIEVEMENTS ONLY ──────────────────────────────────────────
+    function renderWebsite(data) {
+      const loader = document.getElementById('loader');
+
+      const prestasiCont  = document.getElementById('prestasi-list');
+      const sertifikatCont = document.getElementById('sertifikat-list');
+      if (!prestasiCont || !sertifikatCont) { if(loader) loader.classList.add('fade-out'); return; }
+
+      prestasiCont.innerHTML  = '';
+      sertifikatCont.innerHTML = '';
+
+      const prestasis   = (data.achievements || []).filter(a => (a.type||'').toLowerCase() === 'prestasi');
+      const sertifikats = (data.achievements || []).filter(a => (a.type||'').toLowerCase() !== 'prestasi');
+
+      function renderCard(ach, container, isPrestasi) {
+        const card = document.createElement('article');
+        card.className = isPrestasi ? 'card-achievement reveal' : 'card-cert reveal';
+        const hasImage = ach.image && ach.image.trim() !== '' && ach.image !== '#';
+        if (hasImage) {
+          card.classList.add('has-preview');
+          card.addEventListener('click', () => openPreviewModal(ach.image, ach.title, ach.issuer, ach.image, false));
+        }
+        card.innerHTML = \`
+          <span class="year">\${ach.year || ''}</span>
+          <h4 class="title">\${ach.title || ''}</h4>
+          <p class="issuer">\${ach.issuer || ''}</p>
+          <p class="desc">\${ach.description || ''}</p>
+        \`;
+        container.appendChild(card);
+      }
+
+      if (prestasis.length === 0) prestasiCont.innerHTML = '<p style="opacity:0.5;font-size:14px;">Belum ada data.</p>';
+      if (sertifikats.length === 0) sertifikatCont.innerHTML = '<p style="opacity:0.5;font-size:14px;">Belum ada data.</p>';
+      prestasis.forEach(a => renderCard(a, prestasiCont, true));
+      sertifikats.forEach(a => renderCard(a, sertifikatCont, false));
+
+      if (loader) loader.classList.add('fade-out');
+      initScrollAnimations();
+    }
+
+    // Modal controls
+    const imageModal = document.getElementById('image-modal');
+    const modalImg   = document.getElementById('modal-img');
+    const modalIframe  = document.getElementById('modal-iframe');
+    const modalCaption = document.getElementById('modal-caption');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalDownloadBtn = document.getElementById('modal-download-btn');
+
+    function getRawImageUrl(url) {
+      if (!url) return url;
+      const m = url.match(/drive\\.google\\.com\\/file\\/d\\/([a-zA-Z0-9_-]+)/);
+      if (m) return \`https://drive.google.com/thumbnail?id=\${m[1]}&sz=w1200\`;
+      const m2 = url.match(/drive\\.google\\.com\\/open\\?id=([a-zA-Z0-9_-]+)/);
+      if (m2) return \`https://drive.google.com/thumbnail?id=\${m2[1]}&sz=w1200\`;
+      return url;
+    }
+    function getIframeUrl(url) {
+      const m = (url||'').match(/drive\\.google\\.com\\/file\\/d\\/([a-zA-Z0-9_-]+)/);
+      return m ? \`https://drive.google.com/file/d/\${m[1]}/preview\` : url;
+    }
+    function openPreviewModal(url, title, issuer, downloadUrl, isDocument) {
+      if (!imageModal) return;
+      if (isDocument && modalIframe) { if(modalImg) modalImg.style.display='none'; modalIframe.style.display='block'; modalIframe.src=getIframeUrl(url); }
+      else if (modalImg) { if(modalIframe) modalIframe.style.display='none'; modalImg.style.display='block'; modalImg.src=getRawImageUrl(url); }
+      if (modalCaption) modalCaption.innerText = \`\${title} — \${issuer}\`;
+      if (downloadUrl && modalDownloadBtn) { modalDownloadBtn.href=downloadUrl; modalDownloadBtn.style.display='inline-flex'; }
+      else if (modalDownloadBtn) modalDownloadBtn.style.display='none';
+      imageModal.classList.add('show'); imageModal.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
+    }
+    function closeImageModal() {
+      if (!imageModal) return;
+      imageModal.classList.remove('show'); imageModal.setAttribute('aria-hidden','true'); document.body.style.overflow='';
+      setTimeout(() => { if(modalImg) modalImg.src=''; if(modalIframe) modalIframe.src=''; }, 300);
+    }
+    if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeImageModal);
+    if (imageModal) imageModal.addEventListener('click', e => { if(e.target===imageModal) closeImageModal(); });
+    document.addEventListener('keydown', e => { if(e.key==='Escape') closeImageModal(); });
+
+    // ─── FAST LOADER — only fetch achievements tab ────────────────────────────
+    async function initGoogleSheets() {
+      const loader = document.getElementById('loader');
+      const isPlaceholder = typeof SHEET_ID === 'undefined' || !SHEET_ID.trim() || SHEET_ID === 'TEMPEL_ID_SHEET_KAMU_DI_SINI';
+      if (isPlaceholder) { renderWebsite(DEFAULT_DATA); if(loader) loader.classList.add('fade-out'); return; }
+      try {
+        const [achTable] = await Promise.all([fetchSheetTab(SHEET_ID, 'achievements')]);
+        const achievements = gvizToObjects(achTable);
+        renderWebsite({ achievements: achievements.length > 0 ? achievements : DEFAULT_DATA.achievements });
+      } catch(err) {
+        console.warn('[Sheet] Error:', err.message);
+        renderWebsite(DEFAULT_DATA);
+      }
+    }
+
+    ${uiJsBlock}
+  </script>
 </body>
 </html>`;
 
-fs.writeFileSync('pencapaian.html', pencapaianContent);
+fs.writeFileSync('pencapaian.html', pencapaianHtml);
 
-// ─── BUILD pengalaman.html ─────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// BUILD: pengalaman.html — only fetches 'experience' + 'social' tabs
+// ─────────────────────────────────────────────────────────────────────────────
 
-// Extract kontak section HTML
-const kontakBlock = extractBetween(idx, '<!-- KONTAK SECTION -->', '</section>\n  </main>');
+// Extract kontak section
+const kontakStart = idx.indexOf('<!-- KONTAK SECTION -->');
+const kontakEnd   = idx.indexOf('</section>', kontakStart) + 10;
+const kontakBlock = idx.substring(kontakStart, kontakEnd);
 
-const pengalamanContent = `<!DOCTYPE html>
+const pengalamanHtml = `<!DOCTYPE html>
 <html lang="id">
-${headBlock.replace('<title>Lucah Sabrina Puspa Ratih — Portofolio</title>', '<title>Pengalaman & Organisasi — Puspa</title>')}
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengalaman &amp; Organisasi — Puspa</title>
+  <meta name="description" content="Seluruh pengalaman dan keterlibatan organisasi Lucah Sabrina Puspa Ratih.">
+  ${cssBlock}
+</head>
 
 <body>
 
 ${modalsBlock}
 
-${buildSubpageNavbar('pengalaman')}
+${buildNavbar('pengalaman')}
 
   <main>
-    <!-- PENGALAMAN SECTION -->
-    <section id="pengalaman" class="reveal" style="padding-top: 7rem;">
+    <section id="pengalaman" class="reveal" style="padding-top: 7rem; min-height: 60vh;">
       <div class="container">
-        <div style="text-align: center;">
+        <div style="text-align:center;">
           <span class="section-eyebrow">Pengalaman</span>
           <h2 class="section-heading font-display">Perjalanan &amp; Keterlibatan</h2>
         </div>
-
         <div class="pengalaman-container" id="experience-container">
-          <p style="text-align:center; opacity:0.5; font-size:14px;">Memuat data...</p>
+          <p style="text-align:center;opacity:0.5;font-size:14px;">Memuat data...</p>
         </div>
       </div>
     </section>
@@ -218,15 +310,121 @@ ${buildSubpageNavbar('pengalaman')}
 
   ${footerBlock}
 
-  ${scriptBlock
-    // Show ALL experiences (no slice)
-    .replace('data.experience.slice(0, 3).forEach', 'data.experience.forEach')
-    // Remove the "Lihat seluruh pengalaman" button logic (it won't exist here)
-    .replace(/const btnMoreExp[\s\S]*?initScrollAnimations\(\);/, 'initScrollAnimations();')
-  }
+  <!-- LOAD CONFIGURATION FILE -->
+  <script src="config.js"></script>
+
+  <script>
+    ${themeInitSnippet}
+
+    ${defaultDataBlock}
+
+    ${jsonpBlock}
+
+    // ─── RENDER EXPERIENCE ONLY ────────────────────────────────────────────
+    function renderWebsite(data) {
+      const loader = document.getElementById('loader');
+
+      // Kontak dynamic population
+      const linkedinObj = (data.social||[]).find(s => s && s.platform && s.platform.toLowerCase() === 'linkedin');
+      const linkedinUrl = linkedinObj ? linkedinObj.url : 'https://www.linkedin.com/in/lspusparatih/';
+      const kontakLi = document.querySelector('.kontak-linkedin-btn');
+      if (kontakLi) kontakLi.setAttribute('href', linkedinUrl);
+      const footerLink = document.querySelector('.footer-link');
+      if (footerLink) footerLink.setAttribute('href', linkedinUrl);
+      const kontakLocation = document.querySelector('#kontak-location');
+      if (kontakLocation && data.identity) {
+        kontakLocation.innerHTML = \`\${data.identity.location || 'Semarang, Jawa Tengah'} (merantau dari \${data.identity.hometown || 'Jember'})\`;
+      }
+
+      // Experience timeline
+      const expCont = document.getElementById('experience-container');
+      if (expCont) {
+        expCont.innerHTML = '';
+        (data.experience || []).forEach(exp => {
+          const item = document.createElement('article');
+          item.className = 'card-experience reveal';
+          item.innerHTML = \`
+            <div class="year-col">\${exp.year || ''}</div>
+            <div class="divider"></div>
+            <div class="content-col">
+              <h4 class="title">\${exp.title || ''}</h4>
+              <div class="role">\${exp.role || ''}</div>
+              <div class="org">\${exp.org || ''}</div>
+              <p class="desc">\${exp.description || ''}</p>
+            </div>
+          \`;
+          expCont.appendChild(item);
+        });
+      }
+
+      if (loader) loader.classList.add('fade-out');
+      initScrollAnimations();
+    }
+
+    // Modal controls (minimal, no CV)
+    const imageModal = document.getElementById('image-modal');
+    const modalImg   = document.getElementById('modal-img');
+    const modalIframe  = document.getElementById('modal-iframe');
+    const modalCaption = document.getElementById('modal-caption');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalDownloadBtn = document.getElementById('modal-download-btn');
+    function getRawImageUrl(url) {
+      if (!url) return url;
+      const m = url.match(/drive\\.google\\.com\\/file\\/d\\/([a-zA-Z0-9_-]+)/);
+      if (m) return \`https://drive.google.com/thumbnail?id=\${m[1]}&sz=w1200\`;
+      return url;
+    }
+    function getIframeUrl(url) {
+      const m = (url||'').match(/drive\\.google\\.com\\/file\\/d\\/([a-zA-Z0-9_-]+)/);
+      return m ? \`https://drive.google.com/file/d/\${m[1]}/preview\` : url;
+    }
+    function openPreviewModal(url, title, issuer, downloadUrl, isDocument) {
+      if (!imageModal) return;
+      if (isDocument && modalIframe) { if(modalImg) modalImg.style.display='none'; modalIframe.style.display='block'; modalIframe.src=getIframeUrl(url); }
+      else if (modalImg) { if(modalIframe) modalIframe.style.display='none'; modalImg.style.display='block'; modalImg.src=getRawImageUrl(url); }
+      if (modalCaption) modalCaption.innerText = \`\${title} — \${issuer}\`;
+      if (downloadUrl && modalDownloadBtn) { modalDownloadBtn.href=downloadUrl; modalDownloadBtn.style.display='inline-flex'; }
+      else if (modalDownloadBtn) modalDownloadBtn.style.display='none';
+      imageModal.classList.add('show'); imageModal.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
+    }
+    function closeImageModal() {
+      if (!imageModal) return;
+      imageModal.classList.remove('show'); imageModal.setAttribute('aria-hidden','true'); document.body.style.overflow='';
+      setTimeout(() => { if(modalImg) modalImg.src=''; if(modalIframe) modalIframe.src=''; }, 300);
+    }
+    if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeImageModal);
+    if (imageModal) imageModal.addEventListener('click', e => { if(e.target===imageModal) closeImageModal(); });
+    document.addEventListener('keydown', e => { if(e.key==='Escape') closeImageModal(); });
+
+    // ─── FAST LOADER — only fetch experience + social tabs ───────────────────
+    async function initGoogleSheets() {
+      const loader = document.getElementById('loader');
+      const isPlaceholder = typeof SHEET_ID === 'undefined' || !SHEET_ID.trim() || SHEET_ID === 'TEMPEL_ID_SHEET_KAMU_DI_SINI';
+      if (isPlaceholder) { renderWebsite(DEFAULT_DATA); if(loader) loader.classList.add('fade-out'); return; }
+      try {
+        const [expTable, socialTable] = await Promise.all([
+          fetchSheetTab(SHEET_ID, 'experience'),
+          fetchSheetTab(SHEET_ID, 'social')
+        ]);
+        const experience = gvizToObjects(expTable);
+        const social     = gvizToObjects(socialTable);
+        renderWebsite({
+          identity:    DEFAULT_DATA.identity,
+          experience:  experience.length > 0 ? experience : DEFAULT_DATA.experience,
+          social:      social.length > 0 ? social : DEFAULT_DATA.social,
+          achievements: []
+        });
+      } catch(err) {
+        console.warn('[Sheet] Error:', err.message);
+        renderWebsite(DEFAULT_DATA);
+      }
+    }
+
+    ${uiJsBlock}
+  </script>
 </body>
 </html>`;
 
-fs.writeFileSync('pengalaman.html', pengalamanContent);
+fs.writeFileSync('pengalaman.html', pengalamanHtml);
 
-console.log('✅ pencapaian.html and pengalaman.html rebuilt successfully!');
+console.log('✅ pencapaian.html and pengalaman.html rebuilt (fast, clean)!');
