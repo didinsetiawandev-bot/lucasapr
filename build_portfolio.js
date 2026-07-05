@@ -17,9 +17,9 @@ const cssStart = idx.indexOf('<style>');
 const cssEnd   = idx.indexOf('</style>') + 8;
 const cssBlock = idx.substring(cssStart, cssEnd);
 
-const footerStart = idx.indexOf('<!-- FOOTER -->');
-const footerEnd   = idx.indexOf('</footer>') + 9;
-const footerBlock = idx.substring(footerStart, footerEnd);
+// ─── Footer: read from shared _footer.html partial ────────────────────────────
+const footerBlock = fs.readFileSync('_footer.html', 'utf8');
+
 
 const modalsStart = idx.indexOf('<!-- Background Nebula Atmosphere -->');
 const modalsEnd   = idx.indexOf('</div>\n\n  <!-- Header Navigation -->', modalsStart) + 6;
@@ -308,6 +308,8 @@ ${buildNavbar('portofolio')}
 
     ${jsonpBlock}
 
+    ${fs.readFileSync('_expRenderer.js', 'utf8')}
+
     function renderWebsite(data) {
       const loader = document.getElementById('loader');
 
@@ -357,56 +359,9 @@ ${buildNavbar('portofolio')}
       const expCont = document.getElementById('experience-container');
       if (expCont) {
         expCont.innerHTML = '';
-        (data.experience || []).forEach(exp => {
-          const item = document.createElement('article');
-          item.className = 'card-experience reveal';
-          const rawImages = (exp.images || '').trim();
-          const folderMatch = rawImages.match(/folders\\/([a-zA-Z0-9_-]+)/);
-          
-          let imgUrls = [];
-          let hasImgs = false;
-          let isFolder = false;
-
-          if (folderMatch && typeof GOOGLE_DRIVE_API_KEY !== 'undefined' && GOOGLE_DRIVE_API_KEY) {
-            isFolder = true;
-            hasImgs = true;
-          } else if (rawImages && rawImages !== '#') {
-            imgUrls = rawImages.split(',').map(u => u.trim()).filter(u => u);
-            hasImgs = imgUrls.length > 0;
-          }
-
-          item.innerHTML = \`
-            <div class="year-col">\${exp.year||''}</div>
-            <div class="divider"></div>
-            <div class="content-col">
-              <h4 class="title">\${exp.title||''}</h4>
-              <div class="role">\${exp.role||''}</div>
-              <div class="org">\${exp.org||''}</div>
-              <p class="desc">\${exp.description||''}</p>
-              \${hasImgs ? \`<span class="exp-gallery-hint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> <span class="gallery-count">\${isFolder ? 'Lihat galeri' : imgUrls.length + ' foto'}</span> dokumentasi</span>\` : ''}
-            </div>\`;
-          if (hasImgs) {
-            item.classList.add('has-gallery');
-            item.addEventListener('click', async () => {
-              if (isFolder && imgUrls.length === 0) {
-                try {
-                  item.style.opacity = '0.5';
-                  const res = await fetch(\`https://www.googleapis.com/drive/v3/files?q='\${folderMatch[1]}'+in+parents+and+trashed=false&key=\${GOOGLE_DRIVE_API_KEY}&fields=files(id,mimeType)\`);
-                  const data = await res.json();
-                  if (data.files) {
-                    imgUrls = data.files.filter(f => f.mimeType.startsWith('image/')).map(f => \`https://drive.google.com/file/d/\${f.id}/view\`);
-                    const countEl = item.querySelector('.gallery-count');
-                    if (countEl) countEl.innerText = imgUrls.length + ' foto';
-                  }
-                } catch(e) { console.error('Drive API Error', e); }
-                item.style.opacity = '1';
-              }
-              if (imgUrls.length > 0) openSlideshowModal(exp, imgUrls);
-            });
-          }
-          expCont.appendChild(item);
-        });
+        (data.experience || []).forEach(exp => renderExperienceCard(exp, expCont));
       }
+
 
       if (loader) loader.classList.add('fade-out');
       initScrollAnimations();

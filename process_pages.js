@@ -18,9 +18,7 @@ const cssEnd   = idx.indexOf('</style>') + 8;
 const cssBlock = idx.substring(cssStart, cssEnd);
 
 // ─── FOOTER
-const footerStart = idx.indexOf('<!-- FOOTER -->');
-const footerEnd   = idx.indexOf('</footer>') + 9;
-const footerBlock = idx.substring(footerStart, footerEnd);
+const footerBlock = fs.readFileSync('_footer.html', 'utf8');
 
 // ─── Modal & overlay HTML (nebulas + modals + loader + toast)
 const modalsStart = idx.indexOf('<!-- Background Nebula Atmosphere -->');
@@ -368,26 +366,14 @@ ${buildNavbar('pengalaman')}
       const expCont = document.getElementById('experience-container');
       if (expCont) {
         expCont.innerHTML = '';
-        (data.experience || []).forEach(exp => {
-          const item = document.createElement('article');
-          item.className = 'card-experience reveal';
-          item.innerHTML = \`
-            <div class="year-col">\${exp.year || ''}</div>
-            <div class="divider"></div>
-            <div class="content-col">
-              <h4 class="title">\${exp.title || ''}</h4>
-              <div class="role">\${exp.role || ''}</div>
-              <div class="org">\${exp.org || ''}</div>
-              <p class="desc">\${exp.description || ''}</p>
-            </div>
-          \`;
-          expCont.appendChild(item);
-        });
+        (data.experience || []).forEach(exp => renderExperienceCard(exp, expCont));
       }
 
       if (loader) loader.classList.add('fade-out');
       initScrollAnimations();
     }
+
+    ${fs.readFileSync('_expRenderer.js', 'utf8')}
 
     // Modal controls (minimal, no CV)
     const imageModal = document.getElementById('image-modal');

@@ -1008,81 +1008,169 @@
       flex-direction: column;
     }
 
+
+    /* ── LinkedIn-style Experience Cards ───────────────────────────── */
     .card-experience {
-      display: grid;
-      grid-template-columns: 56px 1px 1fr;
-      gap: 0 20px;
-      align-items: start;
-      padding: 20px 0;
-      border-bottom: 1px solid var(--border-subtle);
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+    }
+    .card-experience:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(218, 112, 214, 0.1);
+      border-color: rgba(218, 112, 214, 0.3);
     }
 
-    .card-experience:last-child {
-      border-bottom: none;
-    }
-
-    .card-experience .year-col {
-      font: 400 13px var(--font-mono);
+    .exp-year-badge {
+      display: inline-block;
+      font: 500 11px var(--font-mono);
       color: var(--accent-orchid);
-      text-align: right;
-      padding-top: 3px;
-    }
-
-    .card-experience .divider {
-      background: var(--border);
-      width: 1px;
-      align-self: stretch;
-    }
-
-    .card-experience .content-col .title {
-      font: 600 15px var(--font-body);
-      color: var(--text-primary);
-    }
-
-    .card-experience .content-col .role {
-      font: 400 13px var(--font-body);
-      color: var(--accent-orchid);
-      font-style: italic;
-      margin: 2px 0 6px;
-    }
-
-    .card-experience .content-col .org {
-      font: 500 13px var(--font-body);
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-
-    .card-experience .content-col .desc {
-      font: 400 14px var(--font-body);
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-
-    .card-experience.has-gallery {
-      cursor: pointer;
-    }
-    .card-experience.has-gallery:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 28px rgba(218, 112, 214, 0.15);
-    }
-
-    .exp-gallery-hint {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      margin-top: 10px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--accent-orchid, #DA70D6);
       background: rgba(218, 112, 214, 0.1);
       border: 1px solid rgba(218, 112, 214, 0.25);
       border-radius: 20px;
-      padding: 3px 10px;
+      padding: 2px 10px;
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .exp-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exp-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .exp-org-logo-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent-orchid);
+    }
+
+    .exp-title-group {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .exp-role {
+      font: 600 15px var(--font-body);
+      color: var(--text-primary);
+      margin: 0 0 2px;
+      line-height: 1.35;
+    }
+
+    .exp-org-name {
+      font: 500 13px var(--font-body);
+      color: var(--text-secondary);
+    }
+
+    .exp-type-badge {
+      font: 500 11px var(--font-body);
+      background: rgba(120, 160, 255, 0.1);
+      border: 1px solid rgba(120, 160, 255, 0.25);
+      color: #7aa0ff;
+      border-radius: 20px;
+      padding: 2px 9px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      align-self: flex-start;
+      margin-top: 2px;
+    }
+
+    .exp-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    .exp-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font: 400 12px var(--font-body);
+      color: var(--text-muted);
+    }
+
+    .exp-desc {
+      font: 400 14px var(--font-body);
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin: 4px 0 0;
+    }
+
+    .exp-skills-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .exp-skill-chip {
+      font: 500 11px var(--font-body);
+      color: var(--text-secondary);
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 9px;
+    }
+
+    .exp-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .exp-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font: 500 12px var(--font-body);
+      border-radius: 20px;
+      padding: 4px 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-raised);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .exp-gallery-btn:hover, .exp-gallery-btn:focus {
+      border-color: rgba(218, 112, 214, 0.5);
+      color: var(--accent-orchid);
+      background: rgba(218, 112, 214, 0.08);
+    }
+    .exp-cert-btn:hover, .exp-cert-btn:focus {
+      border-color: rgba(120, 160, 255, 0.5);
+      color: #7aa0ff;
+      background: rgba(120, 160, 255, 0.08);
+    }
+    .exp-action-btn:disabled {
+      opacity: 0.5;
+      cursor: wait;
     }
 
     #slideshow-img {
       transition: opacity 0.15s ease;
     }
+
+
 
     /* ── Kontak Section ────────────────────────── */
     .kontak-card {
@@ -1622,17 +1710,18 @@
   </main>
 
   <!-- FOOTER -->
-  <footer>
-    <div class="footer-container">
-      <div class="footer-content">
-        <div class="footer-name">Lucah Sabrina Puspa Ratih</div>
-        <div class="footer-sub">S1 Akuntansi · Universitas Diponegoro · Semarang</div>
-        <div class="footer-copy">© <span id="footer-year">2025</span> · Think in Numbers, Write with Emotion, and Dream Without Limits</div>
-      </div>
-      <a href="https://www.linkedin.com/in/lspusparatih/" class="footer-link" target="_blank"
-        rel="noopener noreferrer">LinkedIn ↗</a>
+<footer>
+  <div class="footer-container">
+    <div class="footer-content">
+      <div class="footer-name">Lucah Sabrina Puspa Ratih</div>
+      <div class="footer-sub">S1 Akuntansi · Universitas Diponegoro · Semarang</div>
+      <div class="footer-copy">© <span id="footer-year">2025</span> · Think in Numbers, Write with Emotion, and Dream Without Limits</div>
     </div>
-  </footer>
+    <a href="https://www.linkedin.com/in/lspusparatih/" class="footer-link" target="_blank"
+      rel="noopener noreferrer">LinkedIn ↗</a>
+  </div>
+</footer>
+
 
   <!-- LOAD CONFIGURATION FILE -->
   <script src="config.js"></script>

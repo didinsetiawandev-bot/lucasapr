@@ -1018,81 +1018,169 @@
       flex-direction: column;
     }
 
+
+    /* ── LinkedIn-style Experience Cards ───────────────────────────── */
     .card-experience {
-      display: grid;
-      grid-template-columns: 56px 1px 1fr;
-      gap: 0 20px;
-      align-items: start;
-      padding: 20px 0;
-      border-bottom: 1px solid var(--border-subtle);
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+    }
+    .card-experience:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(218, 112, 214, 0.1);
+      border-color: rgba(218, 112, 214, 0.3);
     }
 
-    .card-experience:last-child {
-      border-bottom: none;
-    }
-
-    .card-experience .year-col {
-      font: 400 13px var(--font-mono);
+    .exp-year-badge {
+      display: inline-block;
+      font: 500 11px var(--font-mono);
       color: var(--accent-orchid);
-      text-align: right;
-      padding-top: 3px;
-    }
-
-    .card-experience .divider {
-      background: var(--border);
-      width: 1px;
-      align-self: stretch;
-    }
-
-    .card-experience .content-col .title {
-      font: 600 15px var(--font-body);
-      color: var(--text-primary);
-    }
-
-    .card-experience .content-col .role {
-      font: 400 13px var(--font-body);
-      color: var(--accent-orchid);
-      font-style: italic;
-      margin: 2px 0 6px;
-    }
-
-    .card-experience .content-col .org {
-      font: 500 13px var(--font-body);
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-
-    .card-experience .content-col .desc {
-      font: 400 14px var(--font-body);
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-
-    .card-experience.has-gallery {
-      cursor: pointer;
-    }
-    .card-experience.has-gallery:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 28px rgba(218, 112, 214, 0.15);
-    }
-
-    .exp-gallery-hint {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      margin-top: 10px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--accent-orchid, #DA70D6);
       background: rgba(218, 112, 214, 0.1);
       border: 1px solid rgba(218, 112, 214, 0.25);
       border-radius: 20px;
-      padding: 3px 10px;
+      padding: 2px 10px;
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .exp-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exp-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .exp-org-logo-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent-orchid);
+    }
+
+    .exp-title-group {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .exp-role {
+      font: 600 15px var(--font-body);
+      color: var(--text-primary);
+      margin: 0 0 2px;
+      line-height: 1.35;
+    }
+
+    .exp-org-name {
+      font: 500 13px var(--font-body);
+      color: var(--text-secondary);
+    }
+
+    .exp-type-badge {
+      font: 500 11px var(--font-body);
+      background: rgba(120, 160, 255, 0.1);
+      border: 1px solid rgba(120, 160, 255, 0.25);
+      color: #7aa0ff;
+      border-radius: 20px;
+      padding: 2px 9px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      align-self: flex-start;
+      margin-top: 2px;
+    }
+
+    .exp-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    .exp-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font: 400 12px var(--font-body);
+      color: var(--text-muted);
+    }
+
+    .exp-desc {
+      font: 400 14px var(--font-body);
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin: 4px 0 0;
+    }
+
+    .exp-skills-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .exp-skill-chip {
+      font: 500 11px var(--font-body);
+      color: var(--text-secondary);
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 9px;
+    }
+
+    .exp-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .exp-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font: 500 12px var(--font-body);
+      border-radius: 20px;
+      padding: 4px 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-raised);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .exp-gallery-btn:hover, .exp-gallery-btn:focus {
+      border-color: rgba(218, 112, 214, 0.5);
+      color: var(--accent-orchid);
+      background: rgba(218, 112, 214, 0.08);
+    }
+    .exp-cert-btn:hover, .exp-cert-btn:focus {
+      border-color: rgba(120, 160, 255, 0.5);
+      color: #7aa0ff;
+      background: rgba(120, 160, 255, 0.08);
+    }
+    .exp-action-btn:disabled {
+      opacity: 0.5;
+      cursor: wait;
     }
 
     #slideshow-img {
       transition: opacity 0.15s ease;
     }
+
+
 
     /* ── Kontak Section ────────────────────────── */
     .kontak-card {
@@ -2344,63 +2432,11 @@
       const expCont = document.getElementById('experience-container');
       if (expCont) {
         expCont.innerHTML = '';
-
-        data.experience.slice(0, 3).forEach(exp => {
-          const item = document.createElement('article');
-          item.className = 'card-experience reveal';
-
-          // Parse images: comma-separated URLs or Google Drive Folder URL
-          const rawImages = (exp.images || '').trim();
-          const folderMatch = rawImages.match(/folders\/([a-zA-Z0-9_-]+)/);
-          
-          let imgUrls = [];
-          let hasImgs = false;
-          let isFolder = false;
-
-          if (folderMatch && typeof GOOGLE_DRIVE_API_KEY !== 'undefined' && GOOGLE_DRIVE_API_KEY) {
-            isFolder = true;
-            hasImgs = true;
-          } else if (rawImages && rawImages !== '#') {
-            imgUrls = rawImages.split(',').map(u => u.trim()).filter(u => u);
-            hasImgs = imgUrls.length > 0;
-          }
-
-          item.innerHTML = `
-            <div class="year-col">${exp.year}</div>
-            <div class="divider"></div>
-            <div class="content-col">
-              <h4 class="title">${exp.title}</h4>
-              <div class="role">${exp.role}</div>
-              <div class="org">${exp.org || ''}</div>
-              <p class="desc">${exp.description || ''}</p>
-              ${hasImgs ? `<span class="exp-gallery-hint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> <span class="gallery-count">${isFolder ? 'Lihat galeri' : imgUrls.length + ' foto'}</span> dokumentasi</span>` : ''}
-            </div>
-          `;
-          if (hasImgs) {
-            item.classList.add('has-gallery');
-            item.addEventListener('click', async () => {
-              if (isFolder && imgUrls.length === 0) {
-                try {
-                  item.style.opacity = '0.5';
-                  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q='${folderMatch[1]}'+in+parents+and+trashed=false&key=${GOOGLE_DRIVE_API_KEY}&fields=files(id,mimeType)`);
-                  const data = await res.json();
-                  if (data.files) {
-                    imgUrls = data.files.filter(f => f.mimeType.startsWith('image/')).map(f => `https://drive.google.com/file/d/${f.id}/view`);
-                    const countEl = item.querySelector('.gallery-count');
-                    if (countEl) countEl.innerText = imgUrls.length + ' foto';
-                  }
-                } catch(e) { console.error('Drive API Error', e); }
-                item.style.opacity = '1';
-              }
-              if (imgUrls.length > 0) openSlideshowModal(exp, imgUrls);
-            });
-          }
-          expCont.appendChild(item);
-        });
+        data.experience.slice(0, 3).forEach(exp => renderExperienceCard(exp, expCont));
 
         const btnMoreExp = document.getElementById('btn-more-experience');
         if (btnMoreExp && data.experience.length > 3) {
-          btnMoreExp.innerText = `Lihat ${data.experience.length - 3} organisasi/pengalaman lainnya →`;
+          btnMoreExp.innerText = `Lihat ${data.experience.length - 3} pengalaman lainnya →`;
           btnMoreExp.style.display = 'inline-flex';
         } else if (btnMoreExp) {
           btnMoreExp.style.display = 'none';
@@ -2410,7 +2446,101 @@
       initScrollAnimations();
     }
 
+    // ── LinkedIn-style Experience Card Renderer ──────────────────────────────
+    function renderExperienceCard(exp, container) {
+      const apiKey = (typeof GOOGLE_DRIVE_API_KEY !== 'undefined') ? GOOGLE_DRIVE_API_KEY : '';
+      const item = document.createElement('article');
+      item.className = 'card-experience reveal';
+
+      const rawImages = (exp.images || '').trim();
+      const folderMatch = rawImages.match(/folders\/([a-zA-Z0-9_-]+)/);
+      let imgUrls = [], hasImgs = false, isFolder = false;
+      if (folderMatch && apiKey) { isFolder = true; hasImgs = true; }
+      else if (rawImages && rawImages !== '#') { imgUrls = rawImages.split(',').map(u=>u.trim()).filter(u=>u); hasImgs = imgUrls.length > 0; }
+
+      const certUrl = (exp.certificate || '').trim();
+      const hasCert = certUrl && certUrl !== '#';
+      const skillsUsed = (exp.skills_used || '').split(',').map(s=>s.trim()).filter(s=>s);
+      
+      const yearStart = (exp.year || '').trim();
+      const monthStart = (exp.month || '').trim();
+      const yearEnd   = (exp.end_year || '').trim();
+      const monthEnd  = (exp.end_month || '').trim();
+      
+      const startStr = monthStart ? `${monthStart} ${yearStart}` : yearStart;
+      const endStr   = monthEnd ? `${monthEnd} ${yearEnd}` : yearEnd;
+      let period = startStr;
+      if (endStr && endStr !== startStr) period = `${startStr} – ${endStr}`;
+      
+      const locTag    = (exp.location || '').trim();
+      const typeTag   = (exp.type || '').trim();
+
+      const galleryBtn = hasImgs ? `<button class="exp-action-btn exp-gallery-btn" aria-label="Lihat galeri"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span class="gallery-count">${isFolder ? 'Lihat Galeri' : imgUrls.length + ' Foto'}</span></button>` : '';
+      const certBtn = hasCert ? `<button class="exp-action-btn exp-cert-btn" aria-label="Lihat sertifikat"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Sertifikat</button>` : '';
+      const skillChips = skillsUsed.length > 0 ? `<div class="exp-skills-row"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.6;flex-shrink:0"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>${skillsUsed.map(s=>`<span class="exp-skill-chip">${s}</span>`).join('')}</div>` : '';
+
+      item.innerHTML = `
+        <div class="exp-year-badge">${period}</div>
+        <div class="exp-card-body">
+          <div class="exp-header">
+            <div class="exp-org-logo-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+            <div class="exp-title-group">
+              <h4 class="exp-role">${exp.role || exp.title || ''}</h4>
+              <div class="exp-org-name">${exp.org || exp.title || ''}</div>
+            </div>
+            ${typeTag ? `<span class="exp-type-badge">${typeTag}</span>` : ''}
+          </div>
+          <div class="exp-meta-row">
+            <span class="exp-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${period}</span>
+            ${locTag ? `<span class="exp-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${locTag}</span>` : ''}
+          </div>
+          ${(() => {
+            if (!exp.description) return '';
+            const lines = exp.description.split('\n').map(l => l.trim()).filter(l => l);
+            if (lines.length > 1 || (lines[0] && (lines[0].startsWith('-') || lines[0].startsWith('•')))) {
+              let listHtml = '<ul class="exp-desc-list" style="margin: 8px 0; padding-left: 20px; font-size: 0.9rem; color: var(--text-secondary);">';
+              lines.forEach(line => {
+                let text = line.replace(/^[-•*]\s*/, '');
+                listHtml += `<li style="margin-bottom: 4px;">${text}</li>`;
+              });
+              listHtml += '</ul>';
+              return listHtml;
+            } else {
+              return `<p class="exp-desc">${exp.description}</p>`;
+            }
+          })()}
+          ${skillChips}
+          ${(galleryBtn || certBtn) ? `<div class="exp-actions-row">${galleryBtn}${certBtn}</div>` : ''}
+        </div>
+      `;
+
+      if (hasImgs) {
+        const gBtn = item.querySelector('.exp-gallery-btn');
+        if (gBtn) gBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          if (isFolder && imgUrls.length === 0) {
+            try {
+              gBtn.disabled = true; gBtn.style.opacity = '0.5';
+              const res = await fetch(`https://www.googleapis.com/drive/v3/files?q='${folderMatch[1]}'+in+parents+and+trashed=false&key=${apiKey}&fields=files(id,mimeType,name)&pageSize=50`);
+              const json = await res.json();
+              if (json.files) { imgUrls = json.files.filter(f=>f.mimeType.startsWith('image/')).map(f=>`https://drive.google.com/file/d/${f.id}/view`); }
+              const cEl = gBtn.querySelector('.gallery-count'); if (cEl) cEl.innerText = imgUrls.length + ' Foto';
+            } catch(err) { console.error('Drive API Error', err); }
+            gBtn.disabled = false; gBtn.style.opacity = '';
+          }
+          if (imgUrls.length > 0) openSlideshowModal(exp, imgUrls);
+        });
+      }
+      if (hasCert) {
+        const cBtn = item.querySelector('.exp-cert-btn');
+        if (cBtn) cBtn.addEventListener('click', (e) => { e.stopPropagation(); openPreviewModal(certUrl, exp.role || exp.title || '', exp.org || '', certUrl, false); });
+      }
+      container.appendChild(item);
+    }
+
+
     // Modal Image Preview Controls
+
     const imageModal = document.getElementById('image-modal');
     const modalImg = document.getElementById('modal-img');
     const modalIframe = document.getElementById('modal-iframe');
