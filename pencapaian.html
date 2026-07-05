@@ -1089,11 +1089,10 @@
       color: var(--accent-orchid);
     }
 
-    .kontak-linkedin-btn {
+    .kontak-btn {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      background: var(--grad-primary);
       color: #FFFFFF;
       border: none;
       border-radius: 48px;
@@ -1105,8 +1104,19 @@
       justify-content: center;
     }
 
-    .kontak-linkedin-btn:hover {
+    .kontak-btn.linkedin { background: var(--grad-primary); }
+    .kontak-btn.email { background: #483248; border: 1px solid var(--border); }
+    .kontak-btn.instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+
+    .kontak-btn:hover {
       opacity: 0.88;
+    }
+
+    .kontak-buttons-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
     }
 
     .kontak-divider {

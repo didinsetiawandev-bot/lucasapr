@@ -325,8 +325,24 @@ ${buildNavbar('pengalaman')}
       // Kontak dynamic population
       const linkedinObj = (data.social||[]).find(s => s && s.platform && s.platform.toLowerCase() === 'linkedin');
       const linkedinUrl = linkedinObj ? linkedinObj.url : 'https://www.linkedin.com/in/lspusparatih/';
-      const kontakLi = document.querySelector('.kontak-linkedin-btn');
+      const kontakLi = document.getElementById('kontak-linkedin-btn');
       if (kontakLi) kontakLi.setAttribute('href', linkedinUrl);
+
+      const instagramObj = (data.social||[]).find(s => s && s.platform && s.platform.toLowerCase() === 'instagram');
+      const igBtn = document.getElementById('kontak-ig-btn');
+      if (igBtn) {
+        if (instagramObj) {
+          igBtn.setAttribute('href', instagramObj.url);
+          igBtn.style.display = 'inline-flex';
+        } else {
+          igBtn.style.display = 'none';
+        }
+      }
+
+      const emailBtn = document.getElementById('kontak-email-btn');
+      if (emailBtn && data.identity && data.identity.email) {
+        emailBtn.setAttribute('href', 'mailto:' + data.identity.email);
+      }
       const footerLink = document.querySelector('.footer-link');
       if (footerLink) footerLink.setAttribute('href', linkedinUrl);
       const kontakLocation = document.querySelector('#kontak-location');

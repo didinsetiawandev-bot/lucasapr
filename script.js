@@ -174,13 +174,34 @@
       const linkedinUrl = linkedinObj ? linkedinObj.url : '#';
       document.getElementById('nav-linkedin-link').setAttribute('href', linkedinUrl);
       document.getElementById('hero-linkedin-btn').setAttribute('href', linkedinUrl);
-      document.getElementById('kontak-linkedin-btn').setAttribute('href', linkedinUrl);
+      if (document.getElementById('kontak-linkedin-btn')) {
+        document.getElementById('kontak-linkedin-btn').setAttribute('href', linkedinUrl);
+      }
+
+      const instagramObj = data.social.find(s => s && s.platform && s.platform.toLowerCase() === 'instagram');
+      const igBtn = document.getElementById('kontak-ig-btn');
+      if (igBtn) {
+        if (instagramObj) {
+          igBtn.setAttribute('href', instagramObj.url);
+          igBtn.style.display = 'inline-flex';
+        } else {
+          igBtn.style.display = 'none';
+        }
+      }
+
+      const emailBtn = document.getElementById('kontak-email-btn');
+      if (emailBtn) {
+        emailBtn.setAttribute('href', `mailto:${iden.email || ''}`);
+      }
 
       const githubObj = data.social.find(s => s && s.platform && s.platform.toLowerCase() === 'github');
-      if (githubObj) {
-        document.getElementById('kontak-github-link').setAttribute('href', githubObj.url);
-      } else {
-        document.getElementById('kontak-github-link').style.display = 'none';
+      if (document.getElementById('kontak-github-link')) {
+        if (githubObj) {
+          document.getElementById('kontak-github-link').setAttribute('href', githubObj.url);
+          document.getElementById('kontak-github-link').style.display = 'inline-flex';
+        } else {
+          document.getElementById('kontak-github-link').style.display = 'none';
+        }
       }
 
       // 3. Skills Rendering

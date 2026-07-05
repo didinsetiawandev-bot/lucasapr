@@ -1099,11 +1099,10 @@
       color: var(--accent-orchid);
     }
 
-    .kontak-linkedin-btn {
+    .kontak-btn {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      background: var(--grad-primary);
       color: #FFFFFF;
       border: none;
       border-radius: 48px;
@@ -1115,8 +1114,19 @@
       justify-content: center;
     }
 
-    .kontak-linkedin-btn:hover {
+    .kontak-btn.linkedin { background: var(--grad-primary); }
+    .kontak-btn.email { background: #483248; border: 1px solid var(--border); }
+    .kontak-btn.instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+
+    .kontak-btn:hover {
       opacity: 0.88;
+    }
+
+    .kontak-buttons-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
     }
 
     .kontak-divider {
@@ -1879,16 +1889,33 @@
               </div>
             </div>
 
-            <a href="https://www.linkedin.com/in/lspusparatih/" class="kontak-linkedin-btn" target="_blank"
-              rel="noopener noreferrer">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.5rem;">
-                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                <rect x="2" y="9" width="4" height="12" />
-                <circle cx="4" cy="4" r="2" />
-              </svg>
-              Hubungi Saya di LinkedIn
-            </a>
+            <div class="kontak-buttons-wrapper">
+              <a href="https://www.linkedin.com/in/lspusparatih/" id="kontak-linkedin-btn" class="kontak-btn linkedin kontak-linkedin-btn" target="_blank" rel="noopener noreferrer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                  <rect x="2" y="9" width="4" height="12" />
+                  <circle cx="4" cy="4" r="2" />
+                </svg>
+                LinkedIn
+              </a>
+
+              <a href="mailto:lucahsabrina@students.undip.ac.id" id="kontak-email-btn" class="kontak-btn email kontak-email-btn" target="_blank" rel="noopener noreferrer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+                Email
+              </a>
+
+              <a href="https://www.instagram.com/lucasa.pr" id="kontak-ig-btn" class="kontak-btn instagram kontak-ig-btn" target="_blank" rel="noopener noreferrer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+                Instagram
+              </a>
+            </div>
           </div>
         </div>
       </div>
