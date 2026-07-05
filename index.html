@@ -1453,7 +1453,8 @@
   <div id="image-modal" class="image-modal-overlay" aria-hidden="true">
     <div class="image-modal-content">
       <button class="image-modal-close" id="modal-close-btn" aria-label="Tutup Preview">&times;</button>
-      <img id="modal-img" src="" alt="Preview">
+      <img id="modal-img" src="" alt="Preview" style="display: none;">
+      <iframe id="modal-iframe" src="" style="display: none; width: 90vw; max-width: 900px; height: 75vh; border: none; border-radius: 12px; background: #fff;"></iframe>
       <div style="display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 16px; width: 100%;">
         <div id="modal-caption" class="image-modal-caption" style="margin-top: 0; max-width: none;"></div>
         <a id="modal-download-btn" href="#" target="_blank" class="btn btn-primary" style="display: none; padding: 6px 14px; font-size: 13px; border-radius: 20px; white-space: nowrap;">Unduh</a>
@@ -2116,7 +2117,7 @@
         cvBtn.style.display = 'inline-flex';
         cvBtn.addEventListener('click', (e) => {
           e.preventDefault();
-          openImageModal(iden.cv_url, "Curriculum Vitae", iden.name || "CV", iden.cv_url);
+          openPreviewModal(iden.cv_url, "Curriculum Vitae", iden.name || "CV", iden.cv_url, true);
         });
       }
 
@@ -2190,7 +2191,7 @@
           if (hasImage) {
             card.classList.add('has-preview');
             card.addEventListener('click', () => {
-              openImageModal(ach.image, ach.title, ach.issuer, ach.image);
+              openPreviewModal(ach.image, ach.title, ach.issuer, ach.image, false);
             });
           }
 
@@ -2237,6 +2238,7 @@
     // Modal Image Preview Controls
     const imageModal = document.getElementById('image-modal');
     const modalImg = document.getElementById('modal-img');
+    const modalIframe = document.getElementById('modal-iframe');
     const modalCaption = document.getElementById('modal-caption');
     const modalCloseBtn = document.getElementById('modal-close-btn');
     const modalDownloadBtn = document.getElementById('modal-download-btn');
@@ -2260,10 +2262,29 @@
 
       return url;
     }
+    
+    function getIframeUrl(url) {
+      if (!url) return url;
+      const gDriveRegex = /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/;
+      const match = url.match(gDriveRegex);
+      if (match && match[1]) {
+        return `https://drive.google.com/file/d/${match[1]}/preview`;
+      }
+      return url;
+    }
 
-    function openImageModal(imgUrl, title, issuer, downloadUrl = null) {
-      if (imageModal && modalImg && modalCaption) {
-        modalImg.src = getRawImageUrl(imgUrl);
+    function openPreviewModal(url, title, issuer, downloadUrl = null, isDocument = false) {
+      if (imageModal && modalCaption) {
+        if (isDocument && modalIframe) {
+          if (modalImg) modalImg.style.display = 'none';
+          modalIframe.style.display = 'block';
+          modalIframe.src = getIframeUrl(url);
+        } else if (modalImg) {
+          if (modalIframe) modalIframe.style.display = 'none';
+          modalImg.style.display = 'block';
+          modalImg.src = getRawImageUrl(url);
+        }
+        
         modalCaption.innerText = `${title} — ${issuer}`;
         
         if (downloadUrl && modalDownloadBtn) {
@@ -2280,12 +2301,13 @@
     }
 
     function closeImageModal() {
-      if (imageModal && modalImg) {
+      if (imageModal) {
         imageModal.classList.remove('show');
         imageModal.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
         setTimeout(() => {
-          modalImg.src = '';
+          if (modalImg) modalImg.src = '';
+          if (modalIframe) modalIframe.src = '';
         }, 300);
       }
     }
