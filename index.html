@@ -1711,8 +1711,7 @@
                 <p class="desc">Kompetisi Olimpiade Sosiologi tingkat SMA se-Kabupaten Jember, Jawa Timur.</p>
               </article>
             </div>
-            <a href="https://www.linkedin.com/in/lspusparatih/" class="link-text link-more" target="_blank"
-              rel="noopener noreferrer">Lihat 10 pencapaian lainnya di LinkedIn →</a>
+            </div>
           </div>
 
           <!-- Right Column: Sertifikat -->
@@ -1739,6 +1738,10 @@
               </article>
             </div>
           </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 2rem;">
+          <a href="pencapaian.html" class="link-text" id="btn-more-pencapaian">Lihat seluruh pencapaian & sertifikat →</a>
         </div>
       </div>
     </section>
@@ -2181,9 +2184,11 @@
         prestasiCont.innerHTML = '';
         sertifikatCont.innerHTML = '';
 
-        data.achievements.forEach(ach => {
+        const prestasis = data.achievements.filter(ach => (ach.type || '').toLowerCase() === 'prestasi');
+        const sertifikats = data.achievements.filter(ach => (ach.type || '').toLowerCase() !== 'prestasi');
+
+        const renderCard = (ach, container, isPrestasi) => {
           const card = document.createElement('article');
-          const isPrestasi = (ach.type || '').toLowerCase() === 'prestasi';
           card.className = isPrestasi ? 'card-achievement reveal' : 'card-cert reveal';
 
           const hasImage = ach.image && ach.image.trim() !== "" && ach.image !== "#";
@@ -2200,13 +2205,18 @@
             <p class="issuer">${ach.issuer}</p>
             <p class="desc">${ach.description || ''}</p>
           `;
+          container.appendChild(card);
+        };
 
-          if (isPrestasi) {
-            prestasiCont.appendChild(card);
-          } else {
-            sertifikatCont.appendChild(card);
-          }
-        });
+        prestasis.slice(0, 3).forEach(ach => renderCard(ach, prestasiCont, true));
+        sertifikats.slice(0, 3).forEach(ach => renderCard(ach, sertifikatCont, false));
+
+        const btnMoreAch = document.getElementById('btn-more-pencapaian');
+        if (btnMoreAch && (prestasis.length > 3 || sertifikats.length > 3)) {
+          btnMoreAch.style.display = 'inline-flex';
+        } else if (btnMoreAch) {
+          btnMoreAch.style.display = 'none';
+        }
       }
 
       // 6. Experience Timeline Rendering
