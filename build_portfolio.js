@@ -499,6 +499,8 @@ ${buildNavbar('portofolio')}
       } catch(err) {
         console.warn('[Sheet] Error:', err.message);
         renderWebsite(DEFAULT_DATA);
+      } finally {
+        if (loader) loader.classList.add('fade-out');
       }
     }
 
