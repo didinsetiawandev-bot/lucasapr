@@ -2226,9 +2226,29 @@
     const modalCaption = document.getElementById('modal-caption');
     const modalCloseBtn = document.getElementById('modal-close-btn');
 
+    function getRawImageUrl(url) {
+      if (!url) return url;
+      
+      // Handle Google Drive /file/d/ID/view format
+      const gDriveRegex = /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/;
+      const match = url.match(gDriveRegex);
+      if (match && match[1]) {
+        return `https://drive.google.com/uc?export=view&id=${match[1]}`;
+      }
+      
+      // Handle Google Drive /open?id=ID format
+      const gDriveOpenRegex = /drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/;
+      const matchOpen = url.match(gDriveOpenRegex);
+      if (matchOpen && matchOpen[1]) {
+        return `https://drive.google.com/uc?export=view&id=${matchOpen[1]}`;
+      }
+
+      return url;
+    }
+
     function openImageModal(imgUrl, title, issuer) {
       if (imageModal && modalImg && modalCaption) {
-        modalImg.src = imgUrl;
+        modalImg.src = getRawImageUrl(imgUrl);
         modalCaption.innerText = `${title} — ${issuer}`;
         imageModal.classList.add('show');
         imageModal.setAttribute('aria-hidden', 'false');
