@@ -94,6 +94,7 @@ const portfolioHtml = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portofolio — Puspa</title>
   <meta name="description" content="Portofolio lengkap Lucah Sabrina Puspa Ratih: keahlian, pencapaian, sertifikat, dan pengalaman organisasi.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   ${cssBlock}
   <style>
     /* ── Portfolio Page Hero Banner ──────────────── */

@@ -9,6 +9,7 @@
   <!-- SEO Meta Tags -->
   <meta name="description"
     content="Portofolio akademik dan profesional Lucah Sabrina Puspa Ratih (Puspa), mahasiswi Akuntansi Universitas Diponegoro. Think in Numbers, Write with Emotion, and Dream Without Limits.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <meta property="og:title" content="Portofolio Puspa - Mahasiswi Akuntansi UNDIP">
   <meta property="og:description"
     content="Menampilkan data pencapaian, keahlian, dan perjalanan akademik Puspa dalam bidang Akuntansi, Keuangan, dan Kepemimpinan Organisasi.">
@@ -20,51 +21,74 @@
 
     :root {
       /* ── Backgrounds ─────────────────────────── */
-      --bg:             #301934;   /* Dark Purple    — page base */
-      --surface:        #483248;   /* Eggplant       — cards, panels */
-      --surface-raised: #51414F;   /* Quartz         — hover, elevated cards */
-      --surface-deep:   #26152A;   /* deeper than Dark Purple — section dividers */
+      --bg: #301934;
+      /* Dark Purple    — page base */
+      --surface: #483248;
+      /* Eggplant       — cards, panels */
+      --surface-raised: #51414F;
+      /* Quartz         — hover, elevated cards */
+      --surface-deep: #26152A;
+      /* deeper than Dark Purple — section dividers */
 
       /* ── Borders & Dividers ──────────────────── */
-      --border:         #702963;   /* Byzantium      — default card border */
-      --border-subtle:  #673147;   /* Plum           — very subtle dividers */
+      --border: #702963;
+      /* Byzantium      — default card border */
+      --border-subtle: #673147;
+      /* Plum           — very subtle dividers */
 
       /* ── Text ────────────────────────────────── */
-      --text-primary:   #E6E6FA;   /* Lavender       — main body text */
-      --text-secondary: #BDB5D5;   /* Wisteria       — secondary labels */
-      --text-muted:     #AA98A9;   /* Lilac          — timestamps, metadata */
-      --text-faint:     #915F6D;   /* Mauve Taupe    — disabled, placeholder */
+      --text-primary: #E6E6FA;
+      /* Lavender       — main body text */
+      --text-secondary: #BDB5D5;
+      /* Wisteria       — secondary labels */
+      --text-muted: #AA98A9;
+      /* Lilac          — timestamps, metadata */
+      --text-faint: #915F6D;
+      /* Mauve Taupe    — disabled, placeholder */
 
       /* ── Accent (Interactive / Vivid / Custom Magenta) ── */
-      --accent-iris:    #FF00FF;   /* Magenta       — primary action, links */
-      --accent-violet:  #D100D1;   /* Dark Magenta  — gradient from */
-      --accent-orchid:  #FF2EFF;   /* Light Magenta — gradient mid */
-      --accent-pink:    #FF5CFF;   /* Lighter Magenta — gradient to, warm anchor */
+      --accent-iris: #FF00FF;
+      /* Magenta       — primary action, links */
+      --accent-violet: #D100D1;
+      /* Dark Magenta  — gradient from */
+      --accent-orchid: #FF2EFF;
+      /* Light Magenta — gradient mid */
+      --accent-pink: #FF5CFF;
+      /* Lighter Magenta — gradient to, warm anchor */
 
       /* ── Warm Tones (Achievement, Badges) ───── */
-      --warm-dark:      #770737;   /* Mulberry       — achievement card bg */
-      --warm-rose:      #AA336A;   /* Dark Pink      — certificate card bg */
+      --warm-dark: #770737;
+      /* Mulberry       — achievement card bg */
+      --warm-rose: #AA336A;
+      /* Dark Pink      — certificate card bg */
 
       /* ── Cool Lights (Text on dark accents) ─── */
-      --light-periwinkle: #CCCCFF; /* Periwinkle     — text on violet/iris */
-      --light-mauve:      #E0B0FF; /* Mauve          — text on orchid/pink */
-      --light-thistle:    #D8BFD8; /* Thistle        — text on warm-dark */
-      --light-violet:     #CF9FFF; /* Light Violet   — tag labels, skill chips */
-      --light-lavender:   #E6E6FA; /* Lavender       — primary text repeat */
+      --light-periwinkle: #CCCCFF;
+      /* Periwinkle     — text on violet/iris */
+      --light-mauve: #E0B0FF;
+      /* Mauve          — text on orchid/pink */
+      --light-thistle: #D8BFD8;
+      /* Thistle        — text on warm-dark */
+      --light-violet: #CF9FFF;
+      /* Light Violet   — tag labels, skill chips */
+      --light-lavender: #E6E6FA;
+      /* Lavender       — primary text repeat */
 
       /* ── Soft (Tag backgrounds, subtle fills) ─ */
-      --tag-hard-bg:    #3B2A8A;   /* Iris-tinted dark    — hard skill chip bg */
-      --tag-soft-bg:    #5A1535;   /* Mulberry-tinted dark — soft skill chip bg */
+      --tag-hard-bg: #3B2A8A;
+      /* Iris-tinted dark    — hard skill chip bg */
+      --tag-soft-bg: #5A1535;
+      /* Mulberry-tinted dark — soft skill chip bg */
 
       /* ── Gradients ───────────────────────────── */
-      --grad-primary:  linear-gradient(135deg, #D100D1 0%, #FF2EFF 50%, #FF00FF 100%);
-      --grad-text:     linear-gradient(120deg, #D100D1 0%, #FF00FF 40%, #FF2EFF 70%, #FF5CFF 100%);
-      --grad-border:   linear-gradient(135deg, #FF00FF, #FF2EFF);
+      --grad-primary: linear-gradient(135deg, #D100D1 0%, #FF2EFF 50%, #FF00FF 100%);
+      --grad-text: linear-gradient(120deg, #D100D1 0%, #FF00FF 40%, #FF2EFF 70%, #FF5CFF 100%);
+      --grad-border: linear-gradient(135deg, #FF00FF, #FF2EFF);
 
       /* ── Fonts ───────────────────────────────── */
       --font-display: 'Cormorant Garamond', serif;
-      --font-body:    'Plus Jakarta Sans', sans-serif;
-      --font-mono:    'Space Mono', monospace;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'Space Mono', monospace;
 
       /* ── Layout ──────────────────────────────── */
       --max-width: 1100px;
@@ -78,38 +102,55 @@
       background-size: cover;
       color: var(--text-primary);
 
-      --bg:             #F5EBFF;   /* Soft lavender fallback */
-      --surface:        rgba(255, 255, 255, 0.88); /* Translucent white glass */
-      --surface-raised: rgba(255, 255, 255, 0.96); /* Solid white glass */
-      --surface-deep:   rgba(255, 255, 255, 0.75);
+      --bg: #F5EBFF;
+      /* Soft lavender fallback */
+      --surface: rgba(255, 255, 255, 0.88);
+      /* Translucent white glass */
+      --surface-raised: rgba(255, 255, 255, 0.96);
+      /* Solid white glass */
+      --surface-deep: rgba(255, 255, 255, 0.75);
 
-      --border:         rgba(124, 58, 237, 0.12);  /* Subtle violet border */
-      --border-subtle:  rgba(124, 58, 237, 0.08);  /* Micro divider */
+      --border: rgba(124, 58, 237, 0.12);
+      /* Subtle violet border */
+      --border-subtle: rgba(124, 58, 237, 0.08);
+      /* Micro divider */
 
-      --text-primary:   #2D0A35;   /* Deep eggplant for perfect legibility */
-      --text-secondary: #4E1A59;   /* Medium-deep violet */
-      --text-muted:     #753482;   /* Muted orchid */
-      --text-faint:     #9E5CA8;   /* Faint orchid */
+      --text-primary: #2D0A35;
+      /* Deep eggplant for perfect legibility */
+      --text-secondary: #4E1A59;
+      /* Medium-deep violet */
+      --text-muted: #753482;
+      /* Muted orchid */
+      --text-faint: #9E5CA8;
+      /* Faint orchid */
 
-      --accent-iris:    #9A009A;   /* Deeper magenta for action links */
-      --accent-violet:  #6D28D9;   /* Rich violet */
-      --accent-orchid:  #8B5CF6;   /* Orchid */
-      --accent-pink:    #EC4899;   /* Warm rose accent */
+      --accent-iris: #9A009A;
+      /* Deeper magenta for action links */
+      --accent-violet: #6D28D9;
+      /* Rich violet */
+      --accent-orchid: #8B5CF6;
+      /* Orchid */
+      --accent-pink: #EC4899;
+      /* Warm rose accent */
 
-      --warm-dark:      #FFF0F6;   /* Soft rose tint for achievements card */
-      --warm-rose:      #FDF4FF;   /* Softest lavender tint for certs card */
+      --warm-dark: #FFF0F6;
+      /* Soft rose tint for achievements card */
+      --warm-rose: #FDF4FF;
+      /* Softest lavender tint for certs card */
 
-      --tag-hard-bg:    rgba(109, 40, 217, 0.08); /* Soft violet bg */
-      --tag-soft-bg:    rgba(236, 72, 153, 0.08);  /* Soft pink bg */
+      --tag-hard-bg: rgba(109, 40, 217, 0.08);
+      /* Soft violet bg */
+      --tag-soft-bg: rgba(236, 72, 153, 0.08);
+      /* Soft pink bg */
 
-      --grad-primary:  linear-gradient(135deg, #7C3AED 0%, #8B5CF6 50%, #EC4899 100%);
-      --grad-text:     linear-gradient(120deg, #4C1D95 0%, #6D28D9 40%, #8B5CF6 70%, #D946EF 100%);
-      
-      --light-violet:     #6D28D9;
-      --light-lavender:   #2D0A35;
+      --grad-primary: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 50%, #EC4899 100%);
+      --grad-text: linear-gradient(120deg, #4C1D95 0%, #6D28D9 40%, #8B5CF6 70%, #D946EF 100%);
+
+      --light-violet: #6D28D9;
+      --light-lavender: #2D0A35;
       --light-periwinkle: #2D0A35;
-      --light-mauve:      #4E1A59;
-      --light-thistle:    #753482;
+      --light-mauve: #4E1A59;
+      --light-thistle: #753482;
     }
 
     /* Hide nebula atmosphere in light theme */
@@ -122,22 +163,27 @@
     /* Light Mode Card specific text colors */
     body.light-theme .card-achievement,
     body.light-theme .card-cert {
-      background: var(--surface); /* Set light background */
+      background: var(--surface);
+      /* Set light background */
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
       border: 1px solid var(--border);
     }
+
     body.light-theme .card-achievement .title,
     body.light-theme .card-cert .title {
       color: var(--text-primary);
     }
+
     body.light-theme .card-achievement .issuer,
     body.light-theme .card-cert .issuer {
       color: var(--text-muted);
     }
+
     body.light-theme .card-achievement .year,
     body.light-theme .card-cert .year {
       color: var(--accent-orchid);
     }
+
     body.light-theme .card-achievement .desc,
     body.light-theme .card-cert .desc {
       color: var(--text-secondary);
@@ -147,9 +193,11 @@
     body.light-theme::-webkit-scrollbar-track {
       background: #F5EBFF;
     }
+
     body.light-theme::-webkit-scrollbar-thumb {
       background: rgba(124, 58, 237, 0.3);
     }
+
     body.light-theme::-webkit-scrollbar-thumb:hover {
       background: var(--accent-violet);
     }
@@ -159,12 +207,15 @@
       background: rgba(255, 255, 255, 0.70);
       border-bottom-color: rgba(124, 58, 237, 0.08);
     }
+
     body.light-theme .navbar.scrolled {
       background: rgba(255, 255, 255, 0.90);
     }
+
     body.light-theme .mobile-menu {
       background: linear-gradient(135deg, #FFF0FD 0%, #F5EBFF 100%);
     }
+
     body.light-theme .btn-secondary:hover {
       background: rgba(109, 40, 217, 0.06);
       color: var(--light-violet);
@@ -286,12 +337,30 @@
 
     /* Mobile responsive nebula reduction */
     @media (max-width: 640px) {
-      .nebula-1, .nebula-2, .nebula-3 {
+
+      .nebula-1,
+      .nebula-2,
+      .nebula-3 {
         filter: blur(50px);
       }
-      .nebula-1 { opacity: 0.7; width: 350px; height: 350px; }
-      .nebula-2 { opacity: 0.7; width: 300px; height: 300px; }
-      .nebula-3 { opacity: 0.7; width: 400px; height: 250px; }
+
+      .nebula-1 {
+        opacity: 0.7;
+        width: 350px;
+        height: 350px;
+      }
+
+      .nebula-2 {
+        opacity: 0.7;
+        width: 300px;
+        height: 300px;
+      }
+
+      .nebula-3 {
+        opacity: 0.7;
+        width: 400px;
+        height: 250px;
+      }
     }
 
     /* ── Layout Containers ─────────────────────── */
@@ -489,6 +558,7 @@
       .nav-links {
         display: none;
       }
+
       .nav-toggle {
         display: flex;
       }
@@ -552,8 +622,13 @@
     }
 
     @media (max-width: 640px) {
-      .tagline-write { font-size: 36px; }
-      .tagline-dream { font-size: 44px; }
+      .tagline-write {
+        font-size: 36px;
+      }
+
+      .tagline-dream {
+        font-size: 44px;
+      }
     }
 
     .hero-name {
@@ -610,15 +685,18 @@
 
     /* ── Cards & Panels ────────────────────────── */
     .card {
-      background: var(--surface);          /* Eggplant */
-      border: 1px solid var(--border);     /* Byzantium */
+      background: var(--surface);
+      /* Eggplant */
+      border: 1px solid var(--border);
+      /* Byzantium */
       border-radius: 16px;
       padding: 24px;
       transition: background 200ms ease, transform 200ms ease;
     }
 
     .card:hover {
-      background: var(--surface-raised);   /* Quartz */
+      background: var(--surface-raised);
+      /* Quartz */
       transform: translateY(-2px);
     }
 
@@ -864,8 +942,10 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--tag-hard-bg);      /* deep iris-tinted */
-      color: var(--light-periwinkle);      /* #CCCCFF */
+      background: var(--tag-hard-bg);
+      /* deep iris-tinted */
+      color: var(--light-periwinkle);
+      /* #CCCCFF */
       border: 1px solid rgba(255, 46, 255, 0.4);
       border-radius: 24px;
       padding: 7px 14px;
@@ -876,8 +956,10 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--tag-soft-bg);      /* mulberry-tinted */
-      color: var(--light-mauve);           /* #E0B0FF */
+      background: var(--tag-soft-bg);
+      /* mulberry-tinted */
+      color: var(--light-mauve);
+      /* #E0B0FF */
       border: 1px solid rgba(255, 0, 255, 0.4);
       border-radius: 24px;
       padding: 7px 14px;
@@ -917,7 +999,7 @@
     /* Achievements */
     .card-achievement {
       background: linear-gradient(135deg, rgba(119, 7, 55, 0.5), rgba(48, 25, 52, 0.7));
-      border: 1px solid rgba(255,255,255,0.05);
+      border: 1px solid rgba(255, 255, 255, 0.05);
       border-left: 3px solid var(--accent-orchid);
       border-radius: 4px 12px 12px 4px;
       backdrop-filter: blur(8px);
@@ -933,7 +1015,8 @@
 
     .card-achievement .year {
       font: 400 12px var(--font-mono);
-      color: var(--light-mauve);            /* #E0B0FF */
+      color: var(--light-mauve);
+      /* #E0B0FF */
       margin-bottom: 4px;
       display: block;
     }
@@ -960,7 +1043,7 @@
     /* Certificates */
     .card-cert {
       background: linear-gradient(135deg, rgba(170, 51, 106, 0.4), rgba(48, 25, 52, 0.6));
-      border: 1px solid rgba(255,255,255,0.05);
+      border: 1px solid rgba(255, 255, 255, 0.05);
       border-left: 3px solid var(--light-violet);
       border-radius: 4px 12px 12px 4px;
       backdrop-filter: blur(8px);
@@ -1035,6 +1118,7 @@
       transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
       position: relative;
     }
+
     .card-experience:hover {
       transform: translateY(-2px);
       box-shadow: 0 8px 28px rgba(218, 112, 214, 0.1);
@@ -1167,16 +1251,21 @@
       cursor: pointer;
       transition: all 0.18s;
     }
-    .exp-gallery-btn:hover, .exp-gallery-btn:focus {
+
+    .exp-gallery-btn:hover,
+    .exp-gallery-btn:focus {
       border-color: rgba(218, 112, 214, 0.5);
       color: var(--accent-orchid);
       background: rgba(218, 112, 214, 0.08);
     }
-    .exp-cert-btn:hover, .exp-cert-btn:focus {
+
+    .exp-cert-btn:hover,
+    .exp-cert-btn:focus {
       border-color: rgba(120, 160, 255, 0.5);
       color: #7aa0ff;
       background: rgba(120, 160, 255, 0.08);
     }
+
     .exp-action-btn:disabled {
       opacity: 0.5;
       cursor: wait;
@@ -1244,9 +1333,18 @@
       justify-content: center;
     }
 
-    .kontak-btn.linkedin { background: var(--grad-primary); }
-    .kontak-btn.email { background: #483248; border: 1px solid var(--border); }
-    .kontak-btn.instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+    .kontak-btn.linkedin {
+      background: var(--grad-primary);
+    }
+
+    .kontak-btn.email {
+      background: #483248;
+      border: 1px solid var(--border);
+    }
+
+    .kontak-btn.instagram {
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    }
 
     .kontak-btn:hover {
       opacity: 0.88;
@@ -1342,14 +1440,12 @@
     .section-divider {
       border: none;
       height: 1px;
-      background: linear-gradient(
-        to right,
-        transparent 0%,
-        var(--border) 20%,
-        var(--accent-orchid) 50%,
-        var(--border) 80%,
-        transparent 100%
-      );
+      background: linear-gradient(to right,
+          transparent 0%,
+          var(--border) 20%,
+          var(--accent-orchid) 50%,
+          var(--border) 80%,
+          transparent 100%);
       margin: 80px 0;
       opacity: 0.5;
     }
@@ -1367,9 +1463,17 @@
     }
 
     /* Stagger achievements and certificates */
-    .card-achievement:nth-child(2) { transition-delay: 80ms; }
-    .card-cert:nth-child(2) { transition-delay: 80ms; }
-    .card-cert:nth-child(3) { transition-delay: 160ms; }
+    .card-achievement:nth-child(2) {
+      transition-delay: 80ms;
+    }
+
+    .card-cert:nth-child(2) {
+      transition-delay: 80ms;
+    }
+
+    .card-cert:nth-child(3) {
+      transition-delay: 160ms;
+    }
 
     /* ── Loader Overlay ────────────────────────── */
     .loader-overlay {
@@ -1410,12 +1514,25 @@
       animation: pulse 1.2s infinite ease-in-out both;
     }
 
-    .dot:nth-child(1) { animation-delay: -0.32s; }
-    .dot:nth-child(2) { animation-delay: -0.16s; }
+    .dot:nth-child(1) {
+      animation-delay: -0.32s;
+    }
+
+    .dot:nth-child(2) {
+      animation-delay: -0.16s;
+    }
 
     @keyframes pulse {
-      0%, 80%, 100% { transform: scale(0); }
-      40% { transform: scale(1); }
+
+      0%,
+      80%,
+      100% {
+        transform: scale(0);
+      }
+
+      40% {
+        transform: scale(1);
+      }
     }
 
     .loader-text {
@@ -1540,7 +1657,7 @@
     .card-cert.has-preview {
       cursor: pointer;
     }
-    
+
     .card-achievement.has-preview::after,
     .card-cert.has-preview::after {
       content: "🔍 Klik untuk melihat";
@@ -1551,7 +1668,7 @@
       opacity: 0.8;
       transition: opacity 0.2s;
     }
-    
+
     .card-achievement.has-preview:hover::after,
     .card-cert.has-preview:hover::after {
       opacity: 1;
@@ -1594,31 +1711,42 @@
     <div class="image-modal-content">
       <button class="image-modal-close" id="modal-close-btn" aria-label="Tutup Preview">&times;</button>
       <img id="modal-img" src="" alt="Preview" style="display: none;">
-      <iframe id="modal-iframe" src="" style="display: none; width: 90vw; max-width: 900px; height: 75vh; border: none; border-radius: 12px; background: #fff;"></iframe>
-      <div style="display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 16px; width: 100%;">
+      <iframe id="modal-iframe" src=""
+        style="display: none; width: 90vw; max-width: 900px; height: 75vh; border: none; border-radius: 12px; background: #fff;"></iframe>
+      <div
+        style="display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 16px; width: 100%;">
         <div id="modal-caption" class="image-modal-caption" style="margin-top: 0; max-width: none;"></div>
-        <a id="modal-download-btn" href="#" target="_blank" class="btn btn-primary" style="display: none; padding: 6px 14px; font-size: 13px; border-radius: 20px; white-space: nowrap;">Unduh</a>
+        <a id="modal-download-btn" href="#" target="_blank" class="btn btn-primary"
+          style="display: none; padding: 6px 14px; font-size: 13px; border-radius: 20px; white-space: nowrap;">Unduh</a>
       </div>
     </div>
   </div>
 
   <!-- Experience Slideshow Modal -->
   <div id="slideshow-modal" class="image-modal-overlay" aria-hidden="true" style="z-index: 9999;">
-    <div class="slideshow-modal-content" style="position:relative; background: var(--surface, #1e1e2e); border-radius: 20px; padding: 2rem; max-width: 720px; width: 94vw; box-shadow: 0 24px 80px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 1rem;">
+    <div class="slideshow-modal-content"
+      style="position:relative; background: var(--surface, #1e1e2e); border-radius: 20px; padding: 2rem; max-width: 720px; width: 94vw; box-shadow: 0 24px 80px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 1rem;">
       <button id="slideshow-close-btn" class="image-modal-close" aria-label="Tutup">&times;</button>
-      <div id="slideshow-exp-info" style="text-align: center; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
-        <span id="slideshow-year" style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--accent-orchid, #DA70D6); display: block; margin-bottom: 4px;"></span>
-        <h3 id="slideshow-title" style="font-size: 1.25rem; font-weight: 700; margin: 0 0 4px; color: var(--text-primary, #fff);"></h3>
+      <div id="slideshow-exp-info"
+        style="text-align: center; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <span id="slideshow-year"
+          style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--accent-orchid, #DA70D6); display: block; margin-bottom: 4px;"></span>
+        <h3 id="slideshow-title"
+          style="font-size: 1.25rem; font-weight: 700; margin: 0 0 4px; color: var(--text-primary, #fff);"></h3>
         <p id="slideshow-role" style="font-size: 13px; color: var(--text-secondary, #aaa); margin: 0;"></p>
       </div>
       <div style="position: relative; width: 100%;">
-        <img id="slideshow-img" src="" alt="Dokumentasi" style="width: 100%; max-height: 420px; object-fit: contain; border-radius: 12px; background: rgba(0,0,0,0.3); display: block;">
+        <img id="slideshow-img" src="" alt="Dokumentasi"
+          style="width: 100%; max-height: 420px; object-fit: contain; border-radius: 12px; background: rgba(0,0,0,0.3); display: block;">
         <!-- Nav arrows -->
-        <button id="slideshow-prev" aria-label="Sebelumnya" style="position:absolute; top:50%; left:-16px; transform:translateY(-50%); background:rgba(0,0,0,0.6); border:none; color:#fff; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); transition: background 0.2s;">&#8249;</button>
-        <button id="slideshow-next" aria-label="Berikutnya" style="position:absolute; top:50%; right:-16px; transform:translateY(-50%); background:rgba(0,0,0,0.6); border:none; color:#fff; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); transition: background 0.2s;">&#8250;</button>
+        <button id="slideshow-prev" aria-label="Sebelumnya"
+          style="position:absolute; top:50%; left:-16px; transform:translateY(-50%); background:rgba(0,0,0,0.6); border:none; color:#fff; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); transition: background 0.2s;">&#8249;</button>
+        <button id="slideshow-next" aria-label="Berikutnya"
+          style="position:absolute; top:50%; right:-16px; transform:translateY(-50%); background:rgba(0,0,0,0.6); border:none; color:#fff; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); transition: background 0.2s;">&#8250;</button>
       </div>
       <div id="slideshow-dots" style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;"></div>
-      <p id="slideshow-counter" style="text-align:center; font-size: 12px; color: var(--text-muted, #666); margin: 0;"></p>
+      <p id="slideshow-counter" style="text-align:center; font-size: 12px; color: var(--text-muted, #666); margin: 0;">
+      </p>
     </div>
   </div>
 
@@ -1663,20 +1791,22 @@
       <div class="nav-right-actions" style="display: flex; align-items: center; gap: 12px;">
         <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Dark/Light Mode">
           <!-- Sun Icon (shown in dark theme to switch to light) -->
-          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="5"/>
-            <line x1="12" y1="1" x2="12" y2="3"/>
-            <line x1="12" y1="21" x2="12" y2="23"/>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-            <line x1="1" y1="12" x2="3" y2="12"/>
-            <line x1="21" y1="12" x2="23" y2="12"/>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
           </svg>
           <!-- Moon Icon (shown in light theme to switch to dark) -->
-          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
         </button>
 
@@ -1731,8 +1861,8 @@
 
         <div class="hero-buttons">
           <a href="portofolio.html" class="btn btn-primary">Lihat Portofolio ▸</a>
-          <a href="#" id="hero-cv-btn" class="btn btn-secondary" style="display: none;"
-            target="_blank" rel="noopener noreferrer">Lihat CV 📄</a>
+          <a href="#" id="hero-cv-btn" class="btn btn-secondary" style="display: none;" target="_blank"
+            rel="noopener noreferrer">Lihat CV 📄</a>
         </div>
       </div>
     </section>
@@ -1746,9 +1876,14 @@
           <!-- Left Column -->
           <div class="tentang-left">
             <span class="section-eyebrow">Tentang Saya</span>
-            <h2 class="section-heading font-display" id="tentang-heading">Memadukan Ketajaman Analitis & Kepemimpinan Strategis.</h2>
+            <h2 class="section-heading font-display" id="tentang-heading">Memadukan Ketajaman Analitis & Kepemimpinan
+              Strategis.</h2>
             <div class="bio-text" id="tentang-bio">
-              Sebagai mahasiswi Akuntansi di Universitas Diponegoro, saya menggabungkan minat mendalam pada analisis data keuangan dengan rekam jejak kepemimpinan yang kuat. Pengalaman memimpin berbagai organisasi dari skala sekolah hingga nasional telah membentuk kemampuan <em>problem-solving</em>, komunikasi, dan manajemen proyek saya secara komprehensif. Saya berdedikasi tinggi untuk terus belajar, beradaptasi cepat, dan siap memberikan kontribusi serta dampak positif yang berkelanjutan di dunia profesional.
+              Sebagai mahasiswi Akuntansi di Universitas Diponegoro, saya menggabungkan minat mendalam pada analisis
+              data keuangan dengan rekam jejak kepemimpinan yang kuat. Pengalaman memimpin berbagai organisasi dari
+              skala sekolah hingga nasional telah membentuk kemampuan <em>problem-solving</em>, komunikasi, dan
+              manajemen proyek saya secara komprehensif. Saya berdedikasi tinggi untuk terus belajar, beradaptasi cepat,
+              dan siap memberikan kontribusi serta dampak positif yang berkelanjutan di dunia profesional.
             </div>
             <div class="value-tags">
               <span class="value-tag value-tag-hard">🇮🇩 Bahasa Indonesia — Native</span>
@@ -1844,8 +1979,12 @@
           <!-- Left Column: Prestasi -->
           <div class="pencapaian-column">
             <h3>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: text-bottom; margin-right: 6px; color: var(--accent-orchid);">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"
+                style="vertical-align: text-bottom; margin-right: 6px; color: var(--accent-orchid);">
+                <polygon
+                  points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                </polygon>
               </svg>
               Pencapaian
             </h3>
@@ -1854,7 +1993,8 @@
                 <span class="year">Mei 2025</span>
                 <h4 class="title">Paralel 1 Angkatan 47</h4>
                 <p class="issuer">SMAN 2 Jember</p>
-                <p class="desc">Selama masa SMA dari Kelas 10 hingga Kelas 12, secara konsisten meraih peringkat 1 paralel.</p>
+                <p class="desc">Selama masa SMA dari Kelas 10 hingga Kelas 12, secara konsisten meraih peringkat 1
+                  paralel.</p>
               </article>
               <article class="card-achievement reveal">
                 <span class="year">Januari 2025</span>
@@ -1868,7 +2008,9 @@
           <!-- Right Column: Sertifikat -->
           <div class="pencapaian-column">
             <h3>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: text-bottom; margin-right: 6px; color: var(--accent-orchid);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"
+                style="vertical-align: text-bottom; margin-right: 6px; color: var(--accent-orchid);">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                 <polyline points="14 2 14 8 20 8"></polyline>
                 <line x1="16" y1="13" x2="8" y2="13"></line>
@@ -1888,20 +2030,23 @@
                 <span class="year">2025</span>
                 <h4 class="title">Short Class — Digital Skills</h4>
                 <p class="issuer">MySkill</p>
-                <p class="desc">Seri Short Class gratis meliputi topik Digital Marketing, Microsoft Excel, Data Analysis, UI/UX Design.</p>
+                <p class="desc">Seri Short Class gratis meliputi topik Digital Marketing, Microsoft Excel, Data
+                  Analysis, UI/UX Design.</p>
               </article>
               <article class="card-cert reveal">
                 <span class="year">2022</span>
                 <h4 class="title">Pelatihan MC Formal & Keprotokolan</h4>
                 <p class="issuer">Setda Kabupaten Jember</p>
-                <p class="desc">Pelatihan resmi Master of Ceremony dan keprotokolan yang diselenggarakan oleh Pemerintah Kabupaten Jember.</p>
+                <p class="desc">Pelatihan resmi Master of Ceremony dan keprotokolan yang diselenggarakan oleh Pemerintah
+                  Kabupaten Jember.</p>
               </article>
             </div>
           </div>
         </div>
 
         <div style="text-align: center; margin-top: 2rem;">
-          <a href="pencapaian.html" class="link-text" id="btn-more-pencapaian">Lihat seluruh pencapaian & sertifikat →</a>
+          <a href="pencapaian.html" class="link-text" id="btn-more-pencapaian">Lihat seluruh pencapaian & sertifikat
+            →</a>
         </div>
       </div>
     </section>
@@ -1997,7 +2142,8 @@
               <h4 class="title">Guest Speaker — RRI</h4>
               <div class="role">Guest Speaker — Gerakan Cerdas Memilih</div>
               <div class="org">Radio Republik Indonesia (RRI)</div>
-              <p class="desc">Narasumber dialog pagi di RRI, berbicara dari sudut pandang pemilih pemula menjelang Pemilu 2024.</p>
+              <p class="desc">Narasumber dialog pagi di RRI, berbicara dari sudut pandang pemilih pemula menjelang
+                Pemilu 2024.</p>
             </div>
           </article>
 
@@ -2015,7 +2161,8 @@
         </div>
 
         <div style="text-align: center; margin-top: 2rem;">
-          <a href="pengalaman.html" class="link-text" id="btn-more-experience">Lihat seluruh pengalaman & organisasi →</a>
+          <a href="pengalaman.html" class="link-text" id="btn-more-experience">Lihat seluruh pengalaman & organisasi
+            →</a>
         </div>
       </div>
     </section>
@@ -2038,13 +2185,15 @@
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
-                <span id="kontak-location">Semarang, Jawa Tengah (merantau dari Jember)</span>
+                <span id="kontak-location">Semarang, Jawa Tengah<br>(merantau dari Jember)</span>
               </div>
             </div>
 
             <div class="kontak-buttons-wrapper">
-              <a href="https://www.linkedin.com/in/lspusparatih/" id="kontak-linkedin-btn" class="kontak-btn linkedin kontak-linkedin-btn" target="_blank" rel="noopener noreferrer">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <a href="https://www.linkedin.com/in/lspusparatih/" id="kontak-linkedin-btn"
+                class="kontak-btn linkedin kontak-linkedin-btn" target="_blank" rel="noopener noreferrer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
                   <rect x="2" y="9" width="4" height="12" />
                   <circle cx="4" cy="4" r="2" />
@@ -2052,16 +2201,20 @@
                 <span class="btn-label">LinkedIn</span>
               </a>
 
-              <a href="mailto:lucahsabrina@students.undip.ac.id" id="kontak-email-btn" class="kontak-btn email kontak-email-btn" target="_blank" rel="noopener noreferrer">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <a href="mailto:lucahsabrina@students.undip.ac.id" id="kontak-email-btn"
+                class="kontak-btn email kontak-email-btn" target="_blank" rel="noopener noreferrer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                   <polyline points="22,6 12,13 2,6"></polyline>
                 </svg>
                 <span class="btn-label">Email</span>
               </a>
 
-              <a href="https://www.instagram.com/lucasa.pr" id="kontak-ig-btn" class="kontak-btn instagram kontak-ig-btn" target="_blank" rel="noopener noreferrer">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <a href="https://www.instagram.com/lucasa.pr" id="kontak-ig-btn"
+                class="kontak-btn instagram kontak-ig-btn" target="_blank" rel="noopener noreferrer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                   <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
@@ -2081,7 +2234,8 @@
       <div class="footer-content">
         <div class="footer-name">Lucah Sabrina Puspa Ratih</div>
         <div class="footer-sub">S1 Akuntansi · Universitas Diponegoro · Semarang</div>
-        <div class="footer-copy">© <span id="footer-year">2025</span> · Think in Numbers, Write with Emotion, and Dream Without Limits</div>
+        <div class="footer-copy">© <span id="footer-year">2025</span> · Think in Numbers, Write with Emotion, and Dream
+          Without Limits</div>
       </div>
       <a href="https://www.linkedin.com/in/lspusparatih/" class="footer-link" target="_blank"
         rel="noopener noreferrer">LinkedIn ↗</a>
@@ -2094,7 +2248,7 @@
   <!-- WEBSITE INTERACTION SCRIPT -->
   <script>
     // Theme initialization (runs immediately to prevent flash of unstyled content)
-    (function() {
+    (function () {
       const savedTheme = localStorage.getItem('theme') || 'dark';
       if (savedTheme === 'light') {
         document.body.classList.add('light-theme');
@@ -2150,11 +2304,11 @@
     // ─── JSONP LOADER FOR GOOGLE SHEETS ──────────────────────────────────────
     function fetchSheetTab(sheetId, tabName) {
       return new Promise((resolve, reject) => {
-        const cbName = `_gs_${tabName.replace(/\W/g,'_')}_${Date.now()}`;
+        const cbName = `_gs_${tabName.replace(/\W/g, '_')}_${Date.now()}`;
         const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq`
-                  + `?tqx=out:json;reqId:0;responseHandler:${cbName}`
-                  + `&headers=1`
-                  + `&sheet=${encodeURIComponent(tabName)}`;
+          + `?tqx=out:json;reqId:0;responseHandler:${cbName}`
+          + `&headers=1`
+          + `&sheet=${encodeURIComponent(tabName)}`;
 
         const timer = setTimeout(() => {
           cleanup();
@@ -2168,7 +2322,7 @@
           if (s && s.parentNode) s.parentNode.removeChild(s);
         }
 
-        window[cbName] = function(response) {
+        window[cbName] = function (response) {
           cleanup();
           if (response && response.status === 'ok' && response.table) {
             resolve(response.table);
@@ -2181,7 +2335,7 @@
         };
 
         const script = document.createElement('script');
-        script.id  = cbName;
+        script.id = cbName;
         script.src = url;
         script.onerror = () => {
           cleanup();
@@ -2194,7 +2348,7 @@
     // Convert gviz table structure to array of plain objects
     function gvizToObjects(table) {
       if (!table || !table.cols || !table.rows) return [];
-      
+
       let headers = table.cols.map(col => (col.label || col.id || '').toLowerCase().trim());
       let rows = table.rows;
 
@@ -2235,16 +2389,16 @@
 
       // Update titles
       document.title = `Portofolio ${nickname} - Mahasiswi ${major} ${university}`;
-      
+
       const navLogo = document.getElementById('nav-logo');
       if (navLogo) navLogo.innerText = nickname;
 
       const footerName = document.querySelector('.footer-name');
       if (footerName) footerName.innerText = iden.name || 'Lucah Sabrina Puspa Ratih';
-      
+
       const footerSub = document.querySelector('.footer-sub');
       if (footerSub) footerSub.innerText = `${major} · ${university} · ${iden.location || 'Semarang'}`;
-      
+
       const footerYear = document.getElementById('footer-year');
       if (footerYear) {
         footerYear.innerText = new Date().getFullYear();
@@ -2253,17 +2407,17 @@
       // 1. Hero Content
       const heroIdLabel = document.getElementById('hero-identity-label');
       if (heroIdLabel) heroIdLabel.innerText = `${major.toUpperCase()} · ${university.toUpperCase()}`;
-      
+
       const heroName = document.getElementById('hero-name');
       if (heroName) heroName.innerText = iden.name || '';
-      
+
       const heroSub = document.getElementById('hero-sub');
       if (heroSub) heroSub.innerText = iden.headline || '';
 
       const semesterDigit = semester.replace(/\D/g, "");
       const statSem = document.getElementById('stat-semester');
       if (statSem) statSem.innerText = semesterDigit || '1';
-      
+
       const statSkills = document.getElementById('stat-skills');
       if (statSkills) statSkills.innerText = (data.skills.length || 14) + '+';
 
@@ -2283,16 +2437,16 @@
       }
       const idenUniv = document.getElementById('identitas-univ');
       if (idenUniv) idenUniv.innerText = university;
-      
+
       const idenFakultas = document.getElementById('identitas-fakultas');
       if (idenFakultas) idenFakultas.innerText = iden.faculty || '';
-      
+
       const idenMajor = document.getElementById('identitas-major');
       if (idenMajor) idenMajor.innerText = major;
-      
+
       const idenSem = document.getElementById('identitas-semester');
       if (idenSem) idenSem.innerText = semester;
-      
+
       const idenEmail = document.getElementById('identitas-email');
       if (idenEmail) idenEmail.innerText = iden.email || '';
 
@@ -2318,10 +2472,10 @@
 
       const navLi = document.getElementById('nav-linkedin-link');
       if (navLi) navLi.setAttribute('href', linkedinUrl);
-      
+
       const heroLi = document.getElementById('hero-linkedin-btn');
       if (heroLi) heroLi.setAttribute('href', linkedinUrl);
-      
+
       const kontakLi = document.querySelector('.kontak-linkedin-btn');
       if (kontakLi) {
         kontakLi.setAttribute('href', linkedinUrl);
@@ -2462,28 +2616,28 @@
       const folderMatch = rawImages.match(/folders\/([a-zA-Z0-9_-]+)/);
       let imgUrls = [], hasImgs = false, isFolder = false;
       if (folderMatch && apiKey) { isFolder = true; hasImgs = true; }
-      else if (rawImages && rawImages !== '#') { imgUrls = rawImages.split(',').map(u=>u.trim()).filter(u=>u); hasImgs = imgUrls.length > 0; }
+      else if (rawImages && rawImages !== '#') { imgUrls = rawImages.split(',').map(u => u.trim()).filter(u => u); hasImgs = imgUrls.length > 0; }
 
       const certUrl = (exp.certificate || '').trim();
       const hasCert = certUrl && certUrl !== '#';
-      const skillsUsed = (exp.skills_used || '').split(',').map(s=>s.trim()).filter(s=>s);
-      
+      const skillsUsed = (exp.skills_used || '').split(',').map(s => s.trim()).filter(s => s);
+
       const yearStart = (exp.year || '').trim();
       const monthStart = (exp.month || '').trim();
-      const yearEnd   = (exp.end_year || '').trim();
-      const monthEnd  = (exp.end_month || '').trim();
-      
+      const yearEnd = (exp.end_year || '').trim();
+      const monthEnd = (exp.end_month || '').trim();
+
       const startStr = monthStart ? `${monthStart} ${yearStart}` : yearStart;
-      const endStr   = monthEnd ? `${monthEnd} ${yearEnd}` : yearEnd;
+      const endStr = monthEnd ? `${monthEnd} ${yearEnd}` : yearEnd;
       let period = startStr;
       if (endStr && endStr !== startStr) period = `${startStr} – ${endStr}`;
-      
-      const locTag    = (exp.location || '').trim();
-      const typeTag   = (exp.type || '').trim();
+
+      const locTag = (exp.location || '').trim();
+      const typeTag = (exp.type || '').trim();
 
       const galleryBtn = hasImgs ? `<button class="exp-action-btn exp-gallery-btn" aria-label="Lihat galeri"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span class="gallery-count">${isFolder ? 'Lihat Galeri' : imgUrls.length + ' Foto'}</span></button>` : '';
       const certBtn = hasCert ? `<button class="exp-action-btn exp-cert-btn" aria-label="Lihat sertifikat"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Sertifikat</button>` : '';
-      const skillChips = skillsUsed.length > 0 ? `<div class="exp-skills-row"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.6;flex-shrink:0"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>${skillsUsed.map(s=>`<span class="exp-skill-chip">${s}</span>`).join('')}</div>` : '';
+      const skillChips = skillsUsed.length > 0 ? `<div class="exp-skills-row"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.6;flex-shrink:0"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>${skillsUsed.map(s => `<span class="exp-skill-chip">${s}</span>`).join('')}</div>` : '';
 
       item.innerHTML = `
         <div class="exp-year-badge">${period}</div>
@@ -2501,20 +2655,20 @@
             ${locTag ? `<span class="exp-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${locTag}</span>` : ''}
           </div>
           ${(() => {
-            if (!exp.description) return '';
-            const lines = exp.description.split('\n').map(l => l.trim()).filter(l => l);
-            if (lines.length > 1 || (lines[0] && (lines[0].startsWith('-') || lines[0].startsWith('•')))) {
-              let listHtml = '<ul class="exp-desc-list" style="margin: 8px 0; padding-left: 20px; font-size: 0.9rem; color: var(--text-secondary);">';
-              lines.forEach(line => {
-                let text = line.replace(/^[-•*]\s*/, '');
-                listHtml += `<li style="margin-bottom: 4px;">${text}</li>`;
-              });
-              listHtml += '</ul>';
-              return listHtml;
-            } else {
-              return `<p class="exp-desc">${exp.description}</p>`;
-            }
-          })()}
+          if (!exp.description) return '';
+          const lines = exp.description.split('\n').map(l => l.trim()).filter(l => l);
+          if (lines.length > 1 || (lines[0] && (lines[0].startsWith('-') || lines[0].startsWith('•')))) {
+            let listHtml = '<ul class="exp-desc-list" style="margin: 8px 0; padding-left: 20px; font-size: 0.9rem; color: var(--text-secondary);">';
+            lines.forEach(line => {
+              let text = line.replace(/^[-•*]\s*/, '');
+              listHtml += `<li style="margin-bottom: 4px;">${text}</li>`;
+            });
+            listHtml += '</ul>';
+            return listHtml;
+          } else {
+            return `<p class="exp-desc">${exp.description}</p>`;
+          }
+        })()}
           ${skillChips}
           ${(galleryBtn || certBtn) ? `<div class="exp-actions-row">${galleryBtn}${certBtn}</div>` : ''}
         </div>
@@ -2529,9 +2683,9 @@
               gBtn.disabled = true; gBtn.style.opacity = '0.5';
               const res = await fetch(`https://www.googleapis.com/drive/v3/files?q='${folderMatch[1]}'+in+parents+and+trashed=false&key=${apiKey}&fields=files(id,mimeType,name)&pageSize=50`);
               const json = await res.json();
-              if (json.files) { imgUrls = json.files.filter(f=>f.mimeType.startsWith('image/')).map(f=>`https://drive.google.com/file/d/${f.id}/view`); }
+              if (json.files) { imgUrls = json.files.filter(f => f.mimeType.startsWith('image/')).map(f => `https://drive.google.com/file/d/${f.id}/view`); }
               const cEl = gBtn.querySelector('.gallery-count'); if (cEl) cEl.innerText = imgUrls.length + ' Foto';
-            } catch(err) { console.error('Drive API Error', err); }
+            } catch (err) { console.error('Drive API Error', err); }
             gBtn.disabled = false; gBtn.style.opacity = '';
           }
           if (imgUrls.length > 0) openSlideshowModal(exp, imgUrls);
@@ -2556,14 +2710,14 @@
 
     function getRawImageUrl(url) {
       if (!url) return url;
-      
+
       // Handle Google Drive /file/d/ID/view format
       const gDriveRegex = /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/;
       const match = url.match(gDriveRegex);
       if (match && match[1]) {
         return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1200`;
       }
-      
+
       // Handle Google Drive /open?id=ID format
       const gDriveOpenRegex = /drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/;
       const matchOpen = url.match(gDriveOpenRegex);
@@ -2573,7 +2727,7 @@
 
       return url;
     }
-    
+
     function getIframeUrl(url) {
       if (!url) return url;
       const gDriveRegex = /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/;
@@ -2595,9 +2749,9 @@
           modalImg.style.display = 'block';
           modalImg.src = getRawImageUrl(url);
         }
-        
+
         modalCaption.innerText = `${title} — ${issuer}`;
-        
+
         if (downloadUrl && modalDownloadBtn) {
           modalDownloadBtn.href = downloadUrl;
           modalDownloadBtn.style.display = 'inline-flex';
@@ -2638,19 +2792,19 @@
     });
 
     // ── Slideshow Modal (Experience Gallery) ─────────────────────────────────
-    const slideshowModal  = document.getElementById('slideshow-modal');
-    const slideshowImg    = document.getElementById('slideshow-img');
-    const slideshowTitle  = document.getElementById('slideshow-title');
-    const slideshowRole   = document.getElementById('slideshow-role');
-    const slideshowYear   = document.getElementById('slideshow-year');
-    const slideshowCounter= document.getElementById('slideshow-counter');
-    const slideshowDots   = document.getElementById('slideshow-dots');
-    const slideshowPrev   = document.getElementById('slideshow-prev');
-    const slideshowNext   = document.getElementById('slideshow-next');
-    const slideshowClose  = document.getElementById('slideshow-close-btn');
+    const slideshowModal = document.getElementById('slideshow-modal');
+    const slideshowImg = document.getElementById('slideshow-img');
+    const slideshowTitle = document.getElementById('slideshow-title');
+    const slideshowRole = document.getElementById('slideshow-role');
+    const slideshowYear = document.getElementById('slideshow-year');
+    const slideshowCounter = document.getElementById('slideshow-counter');
+    const slideshowDots = document.getElementById('slideshow-dots');
+    const slideshowPrev = document.getElementById('slideshow-prev');
+    const slideshowNext = document.getElementById('slideshow-next');
+    const slideshowClose = document.getElementById('slideshow-close-btn');
 
     let _ssImages = [];
-    let _ssIndex  = 0;
+    let _ssIndex = 0;
 
     function getRawImageUrl2(url) {
       if (!url) return url;
@@ -2672,7 +2826,7 @@
       // Update dots
       Array.from(slideshowDots.children).forEach((dot, i) => {
         dot.style.background = i === idx ? 'var(--accent-orchid, #DA70D6)' : 'rgba(255,255,255,0.25)';
-        dot.style.transform  = i === idx ? 'scale(1.3)' : 'scale(1)';
+        dot.style.transform = i === idx ? 'scale(1.3)' : 'scale(1)';
       });
       // Hide arrows if only 1 image
       slideshowPrev.style.display = _ssImages.length > 1 ? 'flex' : 'none';
@@ -2682,8 +2836,8 @@
     function openSlideshowModal(exp, imgUrls) {
       _ssImages = imgUrls;
       slideshowTitle.innerText = exp.title || '';
-      slideshowRole.innerText  = `${exp.role || ''}${exp.org ? ' · ' + exp.org : ''}`;
-      slideshowYear.innerText  = exp.year  || '';
+      slideshowRole.innerText = `${exp.role || ''}${exp.org ? ' · ' + exp.org : ''}`;
+      slideshowYear.innerText = exp.year || '';
 
       // Build dots
       slideshowDots.innerHTML = '';
@@ -2708,23 +2862,23 @@
       setTimeout(() => { slideshowImg.src = ''; }, 300);
     }
 
-    if (slideshowClose)  slideshowClose.addEventListener('click', closeSlideshowModal);
-    if (slideshowModal)  slideshowModal.addEventListener('click', e => { if (e.target === slideshowModal) closeSlideshowModal(); });
-    if (slideshowPrev)   slideshowPrev.addEventListener('click',  () => ssUpdateSlide((_ssIndex - 1 + _ssImages.length) % _ssImages.length));
-    if (slideshowNext)   slideshowNext.addEventListener('click',  () => ssUpdateSlide((_ssIndex + 1) % _ssImages.length));
+    if (slideshowClose) slideshowClose.addEventListener('click', closeSlideshowModal);
+    if (slideshowModal) slideshowModal.addEventListener('click', e => { if (e.target === slideshowModal) closeSlideshowModal(); });
+    if (slideshowPrev) slideshowPrev.addEventListener('click', () => ssUpdateSlide((_ssIndex - 1 + _ssImages.length) % _ssImages.length));
+    if (slideshowNext) slideshowNext.addEventListener('click', () => ssUpdateSlide((_ssIndex + 1) % _ssImages.length));
     window.addEventListener('keydown', e => {
       if (!slideshowModal || !slideshowModal.classList.contains('show')) return;
-      if (e.key === 'ArrowLeft')  ssUpdateSlide((_ssIndex - 1 + _ssImages.length) % _ssImages.length);
+      if (e.key === 'ArrowLeft') ssUpdateSlide((_ssIndex - 1 + _ssImages.length) % _ssImages.length);
       if (e.key === 'ArrowRight') ssUpdateSlide((_ssIndex + 1) % _ssImages.length);
-      if (e.key === 'Escape')     closeSlideshowModal();
+      if (e.key === 'Escape') closeSlideshowModal();
     });
     // Touch swipe support
     let _ssTouchStartX = 0;
     if (slideshowModal) {
       slideshowModal.addEventListener('touchstart', e => { _ssTouchStartX = e.changedTouches[0].clientX; }, { passive: true });
-      slideshowModal.addEventListener('touchend',   e => {
+      slideshowModal.addEventListener('touchend', e => {
         const dx = e.changedTouches[0].clientX - _ssTouchStartX;
-        if (Math.abs(dx) > 40) ssUpdateSlide(dx < 0 ? (_ssIndex+1)%_ssImages.length : (_ssIndex-1+_ssImages.length)%_ssImages.length);
+        if (Math.abs(dx) > 40) ssUpdateSlide(dx < 0 ? (_ssIndex + 1) % _ssImages.length : (_ssIndex - 1 + _ssImages.length) % _ssImages.length);
       }, { passive: true });
     }
 
@@ -2759,11 +2913,11 @@
         const tables = await Promise.all(tabs.map(tab => fetchSheetTab(SHEET_ID, tab)));
         console.log("[Sheet] Received tabs. Parsing...");
 
-        const identityRaw  = gvizToObjects(tables[0]);
-        const skills       = gvizToObjects(tables[1]);
+        const identityRaw = gvizToObjects(tables[0]);
+        const skills = gvizToObjects(tables[1]);
         const achievements = gvizToObjects(tables[2]);
-        const experience   = gvizToObjects(tables[3]);
-        const social       = gvizToObjects(tables[4]);
+        const experience = gvizToObjects(tables[3]);
+        const social = gvizToObjects(tables[4]);
 
         const identity = {};
         identityRaw.forEach(row => {
@@ -2772,11 +2926,11 @@
         });
 
         const finalData = {
-          identity:     { ...DEFAULT_DATA.identity, ...identity },
-          skills:       skills.length > 0 ? skills : DEFAULT_DATA.skills,
+          identity: { ...DEFAULT_DATA.identity, ...identity },
+          skills: skills.length > 0 ? skills : DEFAULT_DATA.skills,
           achievements: achievements.length > 0 ? achievements : DEFAULT_DATA.achievements,
-          experience:   experience.length > 0 ? experience : DEFAULT_DATA.experience,
-          social:       social.length > 0 ? social : DEFAULT_DATA.social
+          experience: experience.length > 0 ? experience : DEFAULT_DATA.experience,
+          social: social.length > 0 ? social : DEFAULT_DATA.social
         };
 
         renderWebsite(finalData);
@@ -2809,7 +2963,7 @@
           moonIcon.style.display = 'none';
         }
       }
-      
+
       syncIcons();
 
       themeToggleBtn.addEventListener('click', () => {
@@ -2870,7 +3024,7 @@
     // Scroll reveal entrance animations (Intersection Observer)
     function initScrollAnimations() {
       const revealElements = document.querySelectorAll('.reveal, .card-achievement, .card-cert, .card-experience');
-      
+
       const observerOptions = {
         root: null,
         rootMargin: '0px 0px -40px 0px',

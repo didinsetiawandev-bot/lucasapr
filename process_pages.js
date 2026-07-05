@@ -116,6 +116,7 @@ const pencapaianHtml = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pencapaian &amp; Sertifikat — Puspa</title>
   <meta name="description" content="Seluruh pencapaian dan sertifikat Lucah Sabrina Puspa Ratih.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   ${cssBlock}
 </head>
 
@@ -291,6 +292,7 @@ const pengalamanHtml = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pengalaman &amp; Organisasi — Puspa</title>
   <meta name="description" content="Seluruh pengalaman dan keterlibatan organisasi Lucah Sabrina Puspa Ratih.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   ${cssBlock}
 </head>
 

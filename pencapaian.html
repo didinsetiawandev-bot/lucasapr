@@ -5,56 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pencapaian &amp; Sertifikat — Puspa</title>
   <meta name="description" content="Seluruh pencapaian dan sertifikat Lucah Sabrina Puspa Ratih.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,400;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Mono&display=swap');
 
     :root {
       /* ── Backgrounds ─────────────────────────── */
-      --bg:             #301934;   /* Dark Purple    — page base */
-      --surface:        #483248;   /* Eggplant       — cards, panels */
-      --surface-raised: #51414F;   /* Quartz         — hover, elevated cards */
-      --surface-deep:   #26152A;   /* deeper than Dark Purple — section dividers */
+      --bg: #301934;
+      /* Dark Purple    — page base */
+      --surface: #483248;
+      /* Eggplant       — cards, panels */
+      --surface-raised: #51414F;
+      /* Quartz         — hover, elevated cards */
+      --surface-deep: #26152A;
+      /* deeper than Dark Purple — section dividers */
 
       /* ── Borders & Dividers ──────────────────── */
-      --border:         #702963;   /* Byzantium      — default card border */
-      --border-subtle:  #673147;   /* Plum           — very subtle dividers */
+      --border: #702963;
+      /* Byzantium      — default card border */
+      --border-subtle: #673147;
+      /* Plum           — very subtle dividers */
 
       /* ── Text ────────────────────────────────── */
-      --text-primary:   #E6E6FA;   /* Lavender       — main body text */
-      --text-secondary: #BDB5D5;   /* Wisteria       — secondary labels */
-      --text-muted:     #AA98A9;   /* Lilac          — timestamps, metadata */
-      --text-faint:     #915F6D;   /* Mauve Taupe    — disabled, placeholder */
+      --text-primary: #E6E6FA;
+      /* Lavender       — main body text */
+      --text-secondary: #BDB5D5;
+      /* Wisteria       — secondary labels */
+      --text-muted: #AA98A9;
+      /* Lilac          — timestamps, metadata */
+      --text-faint: #915F6D;
+      /* Mauve Taupe    — disabled, placeholder */
 
       /* ── Accent (Interactive / Vivid / Custom Magenta) ── */
-      --accent-iris:    #FF00FF;   /* Magenta       — primary action, links */
-      --accent-violet:  #D100D1;   /* Dark Magenta  — gradient from */
-      --accent-orchid:  #FF2EFF;   /* Light Magenta — gradient mid */
-      --accent-pink:    #FF5CFF;   /* Lighter Magenta — gradient to, warm anchor */
+      --accent-iris: #FF00FF;
+      /* Magenta       — primary action, links */
+      --accent-violet: #D100D1;
+      /* Dark Magenta  — gradient from */
+      --accent-orchid: #FF2EFF;
+      /* Light Magenta — gradient mid */
+      --accent-pink: #FF5CFF;
+      /* Lighter Magenta — gradient to, warm anchor */
 
       /* ── Warm Tones (Achievement, Badges) ───── */
-      --warm-dark:      #770737;   /* Mulberry       — achievement card bg */
-      --warm-rose:      #AA336A;   /* Dark Pink      — certificate card bg */
+      --warm-dark: #770737;
+      /* Mulberry       — achievement card bg */
+      --warm-rose: #AA336A;
+      /* Dark Pink      — certificate card bg */
 
       /* ── Cool Lights (Text on dark accents) ─── */
-      --light-periwinkle: #CCCCFF; /* Periwinkle     — text on violet/iris */
-      --light-mauve:      #E0B0FF; /* Mauve          — text on orchid/pink */
-      --light-thistle:    #D8BFD8; /* Thistle        — text on warm-dark */
-      --light-violet:     #CF9FFF; /* Light Violet   — tag labels, skill chips */
-      --light-lavender:   #E6E6FA; /* Lavender       — primary text repeat */
+      --light-periwinkle: #CCCCFF;
+      /* Periwinkle     — text on violet/iris */
+      --light-mauve: #E0B0FF;
+      /* Mauve          — text on orchid/pink */
+      --light-thistle: #D8BFD8;
+      /* Thistle        — text on warm-dark */
+      --light-violet: #CF9FFF;
+      /* Light Violet   — tag labels, skill chips */
+      --light-lavender: #E6E6FA;
+      /* Lavender       — primary text repeat */
 
       /* ── Soft (Tag backgrounds, subtle fills) ─ */
-      --tag-hard-bg:    #3B2A8A;   /* Iris-tinted dark    — hard skill chip bg */
-      --tag-soft-bg:    #5A1535;   /* Mulberry-tinted dark — soft skill chip bg */
+      --tag-hard-bg: #3B2A8A;
+      /* Iris-tinted dark    — hard skill chip bg */
+      --tag-soft-bg: #5A1535;
+      /* Mulberry-tinted dark — soft skill chip bg */
 
       /* ── Gradients ───────────────────────────── */
-      --grad-primary:  linear-gradient(135deg, #D100D1 0%, #FF2EFF 50%, #FF00FF 100%);
-      --grad-text:     linear-gradient(120deg, #D100D1 0%, #FF00FF 40%, #FF2EFF 70%, #FF5CFF 100%);
-      --grad-border:   linear-gradient(135deg, #FF00FF, #FF2EFF);
+      --grad-primary: linear-gradient(135deg, #D100D1 0%, #FF2EFF 50%, #FF00FF 100%);
+      --grad-text: linear-gradient(120deg, #D100D1 0%, #FF00FF 40%, #FF2EFF 70%, #FF5CFF 100%);
+      --grad-border: linear-gradient(135deg, #FF00FF, #FF2EFF);
 
       /* ── Fonts ───────────────────────────────── */
       --font-display: 'Cormorant Garamond', serif;
-      --font-body:    'Plus Jakarta Sans', sans-serif;
-      --font-mono:    'Space Mono', monospace;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'Space Mono', monospace;
 
       /* ── Layout ──────────────────────────────── */
       --max-width: 1100px;
@@ -68,38 +92,55 @@
       background-size: cover;
       color: var(--text-primary);
 
-      --bg:             #F5EBFF;   /* Soft lavender fallback */
-      --surface:        rgba(255, 255, 255, 0.88); /* Translucent white glass */
-      --surface-raised: rgba(255, 255, 255, 0.96); /* Solid white glass */
-      --surface-deep:   rgba(255, 255, 255, 0.75);
+      --bg: #F5EBFF;
+      /* Soft lavender fallback */
+      --surface: rgba(255, 255, 255, 0.88);
+      /* Translucent white glass */
+      --surface-raised: rgba(255, 255, 255, 0.96);
+      /* Solid white glass */
+      --surface-deep: rgba(255, 255, 255, 0.75);
 
-      --border:         rgba(124, 58, 237, 0.12);  /* Subtle violet border */
-      --border-subtle:  rgba(124, 58, 237, 0.08);  /* Micro divider */
+      --border: rgba(124, 58, 237, 0.12);
+      /* Subtle violet border */
+      --border-subtle: rgba(124, 58, 237, 0.08);
+      /* Micro divider */
 
-      --text-primary:   #2D0A35;   /* Deep eggplant for perfect legibility */
-      --text-secondary: #4E1A59;   /* Medium-deep violet */
-      --text-muted:     #753482;   /* Muted orchid */
-      --text-faint:     #9E5CA8;   /* Faint orchid */
+      --text-primary: #2D0A35;
+      /* Deep eggplant for perfect legibility */
+      --text-secondary: #4E1A59;
+      /* Medium-deep violet */
+      --text-muted: #753482;
+      /* Muted orchid */
+      --text-faint: #9E5CA8;
+      /* Faint orchid */
 
-      --accent-iris:    #9A009A;   /* Deeper magenta for action links */
-      --accent-violet:  #6D28D9;   /* Rich violet */
-      --accent-orchid:  #8B5CF6;   /* Orchid */
-      --accent-pink:    #EC4899;   /* Warm rose accent */
+      --accent-iris: #9A009A;
+      /* Deeper magenta for action links */
+      --accent-violet: #6D28D9;
+      /* Rich violet */
+      --accent-orchid: #8B5CF6;
+      /* Orchid */
+      --accent-pink: #EC4899;
+      /* Warm rose accent */
 
-      --warm-dark:      #FFF0F6;   /* Soft rose tint for achievements card */
-      --warm-rose:      #FDF4FF;   /* Softest lavender tint for certs card */
+      --warm-dark: #FFF0F6;
+      /* Soft rose tint for achievements card */
+      --warm-rose: #FDF4FF;
+      /* Softest lavender tint for certs card */
 
-      --tag-hard-bg:    rgba(109, 40, 217, 0.08); /* Soft violet bg */
-      --tag-soft-bg:    rgba(236, 72, 153, 0.08);  /* Soft pink bg */
+      --tag-hard-bg: rgba(109, 40, 217, 0.08);
+      /* Soft violet bg */
+      --tag-soft-bg: rgba(236, 72, 153, 0.08);
+      /* Soft pink bg */
 
-      --grad-primary:  linear-gradient(135deg, #7C3AED 0%, #8B5CF6 50%, #EC4899 100%);
-      --grad-text:     linear-gradient(120deg, #4C1D95 0%, #6D28D9 40%, #8B5CF6 70%, #D946EF 100%);
-      
-      --light-violet:     #6D28D9;
-      --light-lavender:   #2D0A35;
+      --grad-primary: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 50%, #EC4899 100%);
+      --grad-text: linear-gradient(120deg, #4C1D95 0%, #6D28D9 40%, #8B5CF6 70%, #D946EF 100%);
+
+      --light-violet: #6D28D9;
+      --light-lavender: #2D0A35;
       --light-periwinkle: #2D0A35;
-      --light-mauve:      #4E1A59;
-      --light-thistle:    #753482;
+      --light-mauve: #4E1A59;
+      --light-thistle: #753482;
     }
 
     /* Hide nebula atmosphere in light theme */
@@ -112,22 +153,27 @@
     /* Light Mode Card specific text colors */
     body.light-theme .card-achievement,
     body.light-theme .card-cert {
-      background: var(--surface); /* Set light background */
+      background: var(--surface);
+      /* Set light background */
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
       border: 1px solid var(--border);
     }
+
     body.light-theme .card-achievement .title,
     body.light-theme .card-cert .title {
       color: var(--text-primary);
     }
+
     body.light-theme .card-achievement .issuer,
     body.light-theme .card-cert .issuer {
       color: var(--text-muted);
     }
+
     body.light-theme .card-achievement .year,
     body.light-theme .card-cert .year {
       color: var(--accent-orchid);
     }
+
     body.light-theme .card-achievement .desc,
     body.light-theme .card-cert .desc {
       color: var(--text-secondary);
@@ -137,9 +183,11 @@
     body.light-theme::-webkit-scrollbar-track {
       background: #F5EBFF;
     }
+
     body.light-theme::-webkit-scrollbar-thumb {
       background: rgba(124, 58, 237, 0.3);
     }
+
     body.light-theme::-webkit-scrollbar-thumb:hover {
       background: var(--accent-violet);
     }
@@ -149,12 +197,15 @@
       background: rgba(255, 255, 255, 0.70);
       border-bottom-color: rgba(124, 58, 237, 0.08);
     }
+
     body.light-theme .navbar.scrolled {
       background: rgba(255, 255, 255, 0.90);
     }
+
     body.light-theme .mobile-menu {
       background: linear-gradient(135deg, #FFF0FD 0%, #F5EBFF 100%);
     }
+
     body.light-theme .btn-secondary:hover {
       background: rgba(109, 40, 217, 0.06);
       color: var(--light-violet);
@@ -276,12 +327,30 @@
 
     /* Mobile responsive nebula reduction */
     @media (max-width: 640px) {
-      .nebula-1, .nebula-2, .nebula-3 {
+
+      .nebula-1,
+      .nebula-2,
+      .nebula-3 {
         filter: blur(50px);
       }
-      .nebula-1 { opacity: 0.7; width: 350px; height: 350px; }
-      .nebula-2 { opacity: 0.7; width: 300px; height: 300px; }
-      .nebula-3 { opacity: 0.7; width: 400px; height: 250px; }
+
+      .nebula-1 {
+        opacity: 0.7;
+        width: 350px;
+        height: 350px;
+      }
+
+      .nebula-2 {
+        opacity: 0.7;
+        width: 300px;
+        height: 300px;
+      }
+
+      .nebula-3 {
+        opacity: 0.7;
+        width: 400px;
+        height: 250px;
+      }
     }
 
     /* ── Layout Containers ─────────────────────── */
@@ -479,6 +548,7 @@
       .nav-links {
         display: none;
       }
+
       .nav-toggle {
         display: flex;
       }
@@ -542,8 +612,13 @@
     }
 
     @media (max-width: 640px) {
-      .tagline-write { font-size: 36px; }
-      .tagline-dream { font-size: 44px; }
+      .tagline-write {
+        font-size: 36px;
+      }
+
+      .tagline-dream {
+        font-size: 44px;
+      }
     }
 
     .hero-name {
@@ -600,15 +675,18 @@
 
     /* ── Cards & Panels ────────────────────────── */
     .card {
-      background: var(--surface);          /* Eggplant */
-      border: 1px solid var(--border);     /* Byzantium */
+      background: var(--surface);
+      /* Eggplant */
+      border: 1px solid var(--border);
+      /* Byzantium */
       border-radius: 16px;
       padding: 24px;
       transition: background 200ms ease, transform 200ms ease;
     }
 
     .card:hover {
-      background: var(--surface-raised);   /* Quartz */
+      background: var(--surface-raised);
+      /* Quartz */
       transform: translateY(-2px);
     }
 
@@ -854,8 +932,10 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--tag-hard-bg);      /* deep iris-tinted */
-      color: var(--light-periwinkle);      /* #CCCCFF */
+      background: var(--tag-hard-bg);
+      /* deep iris-tinted */
+      color: var(--light-periwinkle);
+      /* #CCCCFF */
       border: 1px solid rgba(255, 46, 255, 0.4);
       border-radius: 24px;
       padding: 7px 14px;
@@ -866,8 +946,10 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--tag-soft-bg);      /* mulberry-tinted */
-      color: var(--light-mauve);           /* #E0B0FF */
+      background: var(--tag-soft-bg);
+      /* mulberry-tinted */
+      color: var(--light-mauve);
+      /* #E0B0FF */
       border: 1px solid rgba(255, 0, 255, 0.4);
       border-radius: 24px;
       padding: 7px 14px;
@@ -907,7 +989,7 @@
     /* Achievements */
     .card-achievement {
       background: linear-gradient(135deg, rgba(119, 7, 55, 0.5), rgba(48, 25, 52, 0.7));
-      border: 1px solid rgba(255,255,255,0.05);
+      border: 1px solid rgba(255, 255, 255, 0.05);
       border-left: 3px solid var(--accent-orchid);
       border-radius: 4px 12px 12px 4px;
       backdrop-filter: blur(8px);
@@ -923,7 +1005,8 @@
 
     .card-achievement .year {
       font: 400 12px var(--font-mono);
-      color: var(--light-mauve);            /* #E0B0FF */
+      color: var(--light-mauve);
+      /* #E0B0FF */
       margin-bottom: 4px;
       display: block;
     }
@@ -950,7 +1033,7 @@
     /* Certificates */
     .card-cert {
       background: linear-gradient(135deg, rgba(170, 51, 106, 0.4), rgba(48, 25, 52, 0.6));
-      border: 1px solid rgba(255,255,255,0.05);
+      border: 1px solid rgba(255, 255, 255, 0.05);
       border-left: 3px solid var(--light-violet);
       border-radius: 4px 12px 12px 4px;
       backdrop-filter: blur(8px);
@@ -1025,6 +1108,7 @@
       transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
       position: relative;
     }
+
     .card-experience:hover {
       transform: translateY(-2px);
       box-shadow: 0 8px 28px rgba(218, 112, 214, 0.1);
@@ -1157,16 +1241,21 @@
       cursor: pointer;
       transition: all 0.18s;
     }
-    .exp-gallery-btn:hover, .exp-gallery-btn:focus {
+
+    .exp-gallery-btn:hover,
+    .exp-gallery-btn:focus {
       border-color: rgba(218, 112, 214, 0.5);
       color: var(--accent-orchid);
       background: rgba(218, 112, 214, 0.08);
     }
-    .exp-cert-btn:hover, .exp-cert-btn:focus {
+
+    .exp-cert-btn:hover,
+    .exp-cert-btn:focus {
       border-color: rgba(120, 160, 255, 0.5);
       color: #7aa0ff;
       background: rgba(120, 160, 255, 0.08);
     }
+
     .exp-action-btn:disabled {
       opacity: 0.5;
       cursor: wait;
@@ -1234,9 +1323,18 @@
       justify-content: center;
     }
 
-    .kontak-btn.linkedin { background: var(--grad-primary); }
-    .kontak-btn.email { background: #483248; border: 1px solid var(--border); }
-    .kontak-btn.instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+    .kontak-btn.linkedin {
+      background: var(--grad-primary);
+    }
+
+    .kontak-btn.email {
+      background: #483248;
+      border: 1px solid var(--border);
+    }
+
+    .kontak-btn.instagram {
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    }
 
     .kontak-btn:hover {
       opacity: 0.88;
@@ -1332,14 +1430,12 @@
     .section-divider {
       border: none;
       height: 1px;
-      background: linear-gradient(
-        to right,
-        transparent 0%,
-        var(--border) 20%,
-        var(--accent-orchid) 50%,
-        var(--border) 80%,
-        transparent 100%
-      );
+      background: linear-gradient(to right,
+          transparent 0%,
+          var(--border) 20%,
+          var(--accent-orchid) 50%,
+          var(--border) 80%,
+          transparent 100%);
       margin: 80px 0;
       opacity: 0.5;
     }
@@ -1357,9 +1453,17 @@
     }
 
     /* Stagger achievements and certificates */
-    .card-achievement:nth-child(2) { transition-delay: 80ms; }
-    .card-cert:nth-child(2) { transition-delay: 80ms; }
-    .card-cert:nth-child(3) { transition-delay: 160ms; }
+    .card-achievement:nth-child(2) {
+      transition-delay: 80ms;
+    }
+
+    .card-cert:nth-child(2) {
+      transition-delay: 80ms;
+    }
+
+    .card-cert:nth-child(3) {
+      transition-delay: 160ms;
+    }
 
     /* ── Loader Overlay ────────────────────────── */
     .loader-overlay {
@@ -1400,12 +1504,25 @@
       animation: pulse 1.2s infinite ease-in-out both;
     }
 
-    .dot:nth-child(1) { animation-delay: -0.32s; }
-    .dot:nth-child(2) { animation-delay: -0.16s; }
+    .dot:nth-child(1) {
+      animation-delay: -0.32s;
+    }
+
+    .dot:nth-child(2) {
+      animation-delay: -0.16s;
+    }
 
     @keyframes pulse {
-      0%, 80%, 100% { transform: scale(0); }
-      40% { transform: scale(1); }
+
+      0%,
+      80%,
+      100% {
+        transform: scale(0);
+      }
+
+      40% {
+        transform: scale(1);
+      }
     }
 
     .loader-text {
@@ -1530,7 +1647,7 @@
     .card-cert.has-preview {
       cursor: pointer;
     }
-    
+
     .card-achievement.has-preview::after,
     .card-cert.has-preview::after {
       content: "🔍 Klik untuk melihat";
@@ -1541,7 +1658,7 @@
       opacity: 0.8;
       transition: opacity 0.2s;
     }
-    
+
     .card-achievement.has-preview:hover::after,
     .card-cert.has-preview:hover::after {
       opacity: 1;
@@ -1584,31 +1701,42 @@
     <div class="image-modal-content">
       <button class="image-modal-close" id="modal-close-btn" aria-label="Tutup Preview">&times;</button>
       <img id="modal-img" src="" alt="Preview" style="display: none;">
-      <iframe id="modal-iframe" src="" style="display: none; width: 90vw; max-width: 900px; height: 75vh; border: none; border-radius: 12px; background: #fff;"></iframe>
-      <div style="display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 16px; width: 100%;">
+      <iframe id="modal-iframe" src=""
+        style="display: none; width: 90vw; max-width: 900px; height: 75vh; border: none; border-radius: 12px; background: #fff;"></iframe>
+      <div
+        style="display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 16px; width: 100%;">
         <div id="modal-caption" class="image-modal-caption" style="margin-top: 0; max-width: none;"></div>
-        <a id="modal-download-btn" href="#" target="_blank" class="btn btn-primary" style="display: none; padding: 6px 14px; font-size: 13px; border-radius: 20px; white-space: nowrap;">Unduh</a>
+        <a id="modal-download-btn" href="#" target="_blank" class="btn btn-primary"
+          style="display: none; padding: 6px 14px; font-size: 13px; border-radius: 20px; white-space: nowrap;">Unduh</a>
       </div>
     </div>
   </div>
 
   <!-- Experience Slideshow Modal -->
   <div id="slideshow-modal" class="image-modal-overlay" aria-hidden="true" style="z-index: 9999;">
-    <div class="slideshow-modal-content" style="position:relative; background: var(--surface, #1e1e2e); border-radius: 20px; padding: 2rem; max-width: 720px; width: 94vw; box-shadow: 0 24px 80px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 1rem;">
+    <div class="slideshow-modal-content"
+      style="position:relative; background: var(--surface, #1e1e2e); border-radius: 20px; padding: 2rem; max-width: 720px; width: 94vw; box-shadow: 0 24px 80px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 1rem;">
       <button id="slideshow-close-btn" class="image-modal-close" aria-label="Tutup">&times;</button>
-      <div id="slideshow-exp-info" style="text-align: center; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
-        <span id="slideshow-year" style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--accent-orchid, #DA70D6); display: block; margin-bottom: 4px;"></span>
-        <h3 id="slideshow-title" style="font-size: 1.25rem; font-weight: 700; margin: 0 0 4px; color: var(--text-primary, #fff);"></h3>
+      <div id="slideshow-exp-info"
+        style="text-align: center; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <span id="slideshow-year"
+          style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--accent-orchid, #DA70D6); display: block; margin-bottom: 4px;"></span>
+        <h3 id="slideshow-title"
+          style="font-size: 1.25rem; font-weight: 700; margin: 0 0 4px; color: var(--text-primary, #fff);"></h3>
         <p id="slideshow-role" style="font-size: 13px; color: var(--text-secondary, #aaa); margin: 0;"></p>
       </div>
       <div style="position: relative; width: 100%;">
-        <img id="slideshow-img" src="" alt="Dokumentasi" style="width: 100%; max-height: 420px; object-fit: contain; border-radius: 12px; background: rgba(0,0,0,0.3); display: block;">
+        <img id="slideshow-img" src="" alt="Dokumentasi"
+          style="width: 100%; max-height: 420px; object-fit: contain; border-radius: 12px; background: rgba(0,0,0,0.3); display: block;">
         <!-- Nav arrows -->
-        <button id="slideshow-prev" aria-label="Sebelumnya" style="position:absolute; top:50%; left:-16px; transform:translateY(-50%); background:rgba(0,0,0,0.6); border:none; color:#fff; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); transition: background 0.2s;">&#8249;</button>
-        <button id="slideshow-next" aria-label="Berikutnya" style="position:absolute; top:50%; right:-16px; transform:translateY(-50%); background:rgba(0,0,0,0.6); border:none; color:#fff; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); transition: background 0.2s;">&#8250;</button>
+        <button id="slideshow-prev" aria-label="Sebelumnya"
+          style="position:absolute; top:50%; left:-16px; transform:translateY(-50%); background:rgba(0,0,0,0.6); border:none; color:#fff; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); transition: background 0.2s;">&#8249;</button>
+        <button id="slideshow-next" aria-label="Berikutnya"
+          style="position:absolute; top:50%; right:-16px; transform:translateY(-50%); background:rgba(0,0,0,0.6); border:none; color:#fff; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); transition: background 0.2s;">&#8250;</button>
       </div>
       <div id="slideshow-dots" style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;"></div>
-      <p id="slideshow-counter" style="text-align:center; font-size: 12px; color: var(--text-muted, #666); margin: 0;"></p>
+      <p id="slideshow-counter" style="text-align:center; font-size: 12px; color: var(--text-muted, #666); margin: 0;">
+      </p>
     </div>
   </div>
 
@@ -1791,11 +1919,11 @@
     // ─── JSONP LOADER FOR GOOGLE SHEETS ──────────────────────────────────────
     function fetchSheetTab(sheetId, tabName) {
       return new Promise((resolve, reject) => {
-        const cbName = `_gs_${tabName.replace(/\W/g,'_')}_${Date.now()}`;
+        const cbName = `_gs_${tabName.replace(/\W/g, '_')}_${Date.now()}`;
         const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq`
-                  + `?tqx=out:json;reqId:0;responseHandler:${cbName}`
-                  + `&headers=1`
-                  + `&sheet=${encodeURIComponent(tabName)}`;
+          + `?tqx=out:json;reqId:0;responseHandler:${cbName}`
+          + `&headers=1`
+          + `&sheet=${encodeURIComponent(tabName)}`;
 
         const timer = setTimeout(() => {
           cleanup();
@@ -1809,7 +1937,7 @@
           if (s && s.parentNode) s.parentNode.removeChild(s);
         }
 
-        window[cbName] = function(response) {
+        window[cbName] = function (response) {
           cleanup();
           if (response && response.status === 'ok' && response.table) {
             resolve(response.table);
@@ -1822,7 +1950,7 @@
         };
 
         const script = document.createElement('script');
-        script.id  = cbName;
+        script.id = cbName;
         script.src = url;
         script.onerror = () => {
           cleanup();
@@ -1835,7 +1963,7 @@
     // Convert gviz table structure to array of plain objects
     function gvizToObjects(table) {
       if (!table || !table.cols || !table.rows) return [];
-      
+
       let headers = table.cols.map(col => (col.label || col.id || '').toLowerCase().trim());
       let rows = table.rows;
 
@@ -1979,7 +2107,7 @@
           moonIcon.style.display = 'none';
         }
       }
-      
+
       syncIcons();
 
       themeToggleBtn.addEventListener('click', () => {
@@ -2040,7 +2168,7 @@
     // Scroll reveal entrance animations (Intersection Observer)
     function initScrollAnimations() {
       const revealElements = document.querySelectorAll('.reveal, .card-achievement, .card-cert, .card-experience');
-      
+
       const observerOptions = {
         root: null,
         rootMargin: '0px 0px -40px 0px',
