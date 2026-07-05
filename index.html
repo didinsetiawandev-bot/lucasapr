@@ -2233,14 +2233,14 @@
       const gDriveRegex = /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/;
       const match = url.match(gDriveRegex);
       if (match && match[1]) {
-        return `https://drive.google.com/uc?export=view&id=${match[1]}`;
+        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1200`;
       }
       
       // Handle Google Drive /open?id=ID format
       const gDriveOpenRegex = /drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/;
       const matchOpen = url.match(gDriveOpenRegex);
       if (matchOpen && matchOpen[1]) {
-        return `https://drive.google.com/uc?export=view&id=${matchOpen[1]}`;
+        return `https://drive.google.com/thumbnail?id=${matchOpen[1]}&sz=w1200`;
       }
 
       return url;
