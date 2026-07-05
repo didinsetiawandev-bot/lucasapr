@@ -154,9 +154,9 @@
       document.getElementById('hero-identity-label').innerText = `${iden.major || 'Akuntansi'} · ${iden.university || 'UNDIP'} · ${iden.semester || 'Semester 2'}`;
       document.getElementById('hero-name').innerText = iden.name || '';
       document.getElementById('hero-bio').innerText = iden.bio || '';
-      document.getElementById('tentang-bio').innerText = iden.bio || '';
       
-      document.getElementById('identitas-univ').innerText = iden.university || '';
+      const identitasUniv = document.getElementById('identitas-univ');
+      if (identitasUniv) identitasUniv.innerText = iden.university || '';
       document.getElementById('identitas-fakultas').innerText = iden.faculty || '';
       document.getElementById('identitas-major').innerText = iden.major || '';
       document.getElementById('identitas-semester').innerText = iden.semester || '';

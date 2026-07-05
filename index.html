@@ -727,7 +727,13 @@
     }
 
     .identity-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.05);
       border-top: 3px solid var(--accent-orchid) !important;
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+      padding: 1.75rem;
     }
 
     .identity-row {
@@ -1598,13 +1604,9 @@
           <!-- Left Column -->
           <div class="tentang-left">
             <span class="section-eyebrow">Tentang Saya</span>
-            <h2 class="section-heading font-display">Saya percaya angka punya cerita.</h2>
+            <h2 class="section-heading font-display">Memadukan Ketajaman Analitis & Kepemimpinan Strategis.</h2>
             <div class="bio-text" id="tentang-bio">
-              Saya Puspa, mahasiswi Akuntansi semester pertama di Universitas Diponegoro. Sebelum Semarang, saya aktif
-              di dunia organisasi sejak SMA — dari Ketua OSIS, pembicara di Radio Republik Indonesia, hingga meraih
-              Juara 1 Olimpiade Sosiologi. Kini saya tengah mengeksplorasi dunia akuntansi, audit keuangan, dan
-              Microsoft Excel dengan semangat yang sama. Saya juga belajar copywriting untuk berkomunikasi lebih baik
-              tentang data dan angka.
+              Sebagai mahasiswi Akuntansi di Universitas Diponegoro, saya menggabungkan minat mendalam pada analisis data keuangan dengan rekam jejak kepemimpinan yang kuat. Pengalaman memimpin berbagai organisasi dari skala sekolah hingga nasional telah membentuk kemampuan <em>problem-solving</em>, komunikasi, dan manajemen proyek saya secara komprehensif. Saya berdedikasi tinggi untuk terus belajar, beradaptasi cepat, dan siap memberikan kontribusi serta dampak positif yang berkelanjutan di dunia profesional.
             </div>
             <div class="value-tags">
               <span class="value-tag value-tag-hard">🇮🇩 Bahasa Indonesia — Native</span>
@@ -1629,11 +1631,6 @@
               <div class="identity-row">
                 <span class="identity-label">Asal</span>
                 <span class="identity-value" id="identitas-asal">Jember, Jawa Timur</span>
-              </div>
-              <hr class="card-divider">
-              <div class="identity-row">
-                <span class="identity-label">Organisasi</span>
-                <span class="identity-value" id="identitas-organisasi">Financial Director, Z Foundation</span>
               </div>
             </div>
 
@@ -2135,8 +2132,6 @@
       const idenAsal = document.getElementById('identitas-asal');
       if (idenAsal) idenAsal.innerText = iden.hometown || '';
 
-      const idenOrg = document.getElementById('identitas-organisasi');
-      if (idenOrg) idenOrg.innerText = iden.organization || iden.organisasi || 'Financial Director, Z Foundation';
 
       const cvBtn = document.getElementById('hero-cv-btn');
       if (cvBtn && iden.cv_url && iden.cv_url.trim() !== "") {
