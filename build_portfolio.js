@@ -107,51 +107,72 @@ const portfolioHtml = `<!DOCTYPE html>
       align-items: center;
       gap: 6px;
       font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-muted);
+    .portfolio-hero-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
       text-decoration: none;
-      margin-bottom: 1.5rem;
-      transition: color 0.2s;
+      margin-bottom: 2rem;
+      padding: 6px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      transition: all 0.2s ease;
     }
-    .portfolio-hero-back:hover { color: var(--accent-iris); }
+    .portfolio-hero-back:hover { 
+      color: #fff;
+      background: var(--surface-hover);
+      border-color: var(--border);
+    }
     .portfolio-hero h1 {
       font-family: var(--font-display);
-      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      font-size: clamp(2.8rem, 6vw, 4rem);
       font-weight: 600;
-      color: var(--text-primary);
-      margin-bottom: 0.75rem;
+      background: var(--grad-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
       line-height: 1.15;
     }
     .portfolio-hero p {
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       color: var(--text-secondary);
-      max-width: 520px;
-      margin: 0 auto 2rem;
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.6;
     }
     /* Sticky section tabs */
     .portfolio-tabs {
       display: flex;
-      gap: 0.5rem;
+      gap: 0.75rem;
       justify-content: center;
       flex-wrap: wrap;
       margin-bottom: 0.5rem;
     }
     .portfolio-tab {
-      padding: 8px 20px;
+      padding: 10px 24px;
       border-radius: 50px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 500;
       text-decoration: none;
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      background: var(--surface);
       transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .portfolio-tab:hover,
     .portfolio-tab.active {
-      background: var(--accent-iris);
-      border-color: var(--accent-iris);
+      background: var(--grad-primary);
+      border-color: transparent;
       color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(255, 0, 255, 0.2);
     }
     /* sticky tab bar */
     .portfolio-tab-bar {
@@ -176,13 +197,28 @@ ${buildNavbar('portofolio')}
   <main>
     <!-- PORTFOLIO HERO BANNER -->
     <div class="portfolio-hero">
-      <a href="index.html" class="portfolio-hero-back">← Kembali ke Beranda</a>
-      <h1>Portofolio</h1>
-      <p>Keahlian, pencapaian, sertifikat, dan perjalanan organisasi Puspa dalam satu halaman.</p>
+      <a href="index.html" class="portfolio-hero-back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Kembali ke Beranda
+      </a>
+      <h1>Portofolio Profesional</h1>
+      <p>Sebuah rekam jejak perjalanan akademik, pengalaman berorganisasi, dan kompetensi teknis. Siap memberikan dampak nyata untuk langkah karier selanjutnya.</p>
       <div class="portfolio-tabs">
-        <a href="#keahlian" class="portfolio-tab">📊 Keahlian</a>
-        <a href="#pencapaian" class="portfolio-tab">🏆 Pencapaian</a>
-        <a href="#pengalaman" class="portfolio-tab">💼 Pengalaman</a>
+        <a href="#keahlian" class="portfolio-tab">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          Keahlian
+        </a>
+        <a href="#pencapaian" class="portfolio-tab">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+          Pencapaian
+        </a>
+        <a href="#pengalaman" class="portfolio-tab">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+          Pengalaman
+        </a>
       </div>
     </div>
 
