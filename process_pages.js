@@ -58,8 +58,6 @@ function buildNavbar(activePage) {
         <a href="index.html#tentang" class="nav-link">Tentang</a>
         <a href="index.html#keahlian" class="nav-link">Keahlian</a>
         <a href="portofolio.html" class="nav-link">Portofolio</a>
-        <a href="pencapaian.html" class="nav-link${activePage === 'pencapaian' ? ' active' : ''}">Pencapaian</a>
-        <a href="pengalaman.html" class="nav-link${activePage === 'pengalaman' ? ' active' : ''}">Pengalaman</a>
         <a href="index.html#kontak" class="nav-link">Kontak</a>
         <a href="https://www.linkedin.com/in/lspusparatih/" id="nav-linkedin-link" class="nav-linkedin-btn"
           target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Profile">
@@ -95,8 +93,7 @@ function buildNavbar(activePage) {
     <div class="mobile-menu-links">
       <a href="index.html#tentang" class="mobile-link">Tentang</a>
       <a href="index.html#keahlian" class="mobile-link">Keahlian</a>
-      <a href="pencapaian.html" class="mobile-link">Pencapaian</a>
-      <a href="pengalaman.html" class="mobile-link">Pengalaman</a>
+      <a href="portofolio.html" class="mobile-link">Portofolio</a>
       <a href="index.html#kontak" class="mobile-link">Kontak</a>
     </div>
   </div>`;
