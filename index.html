@@ -1571,6 +1571,8 @@
           <a href="#tentang" class="btn btn-primary">Lihat Portofolio ▸</a>
           <a href="https://www.linkedin.com/in/lspusparatih/" id="hero-linkedin-btn" class="btn btn-secondary"
             target="_blank" rel="noopener noreferrer">LinkedIn →</a>
+          <a href="#" id="hero-cv-btn" class="btn btn-secondary" style="display: none;"
+            target="_blank" rel="noopener noreferrer">Lihat CV 📄</a>
         </div>
       </div>
     </section>
@@ -2105,6 +2107,12 @@
 
       const idenOrg = document.getElementById('identitas-organisasi');
       if (idenOrg) idenOrg.innerText = iden.organization || iden.organisasi || 'Financial Director, Z Foundation';
+
+      const cvBtn = document.getElementById('hero-cv-btn');
+      if (cvBtn && iden.cv_url && iden.cv_url.trim() !== "") {
+        cvBtn.href = iden.cv_url;
+        cvBtn.style.display = 'inline-flex';
+      }
 
       const kontakLocation = document.querySelector('#kontak-location');
       if (kontakLocation) kontakLocation.innerHTML = `${iden.location || 'Semarang, Jawa Tengah'} (merantau dari ${iden.hometown || 'Jember'})`;
