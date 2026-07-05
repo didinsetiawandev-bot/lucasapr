@@ -155,6 +155,16 @@
       document.getElementById('hero-name').innerText = iden.name || '';
       document.getElementById('hero-bio').innerText = iden.bio || '';
       
+      const tentangHeading = document.getElementById('tentang-heading');
+      if (tentangHeading) {
+        tentangHeading.innerText = iden.bio_heading || 'Memadukan Ketajaman Analitis & Kepemimpinan Strategis.';
+      }
+      
+      const tentangBio = document.getElementById('tentang-bio');
+      if (tentangBio && iden.bio) {
+        tentangBio.innerText = iden.bio;
+      }
+      
       const identitasUniv = document.getElementById('identitas-univ');
       if (identitasUniv) identitasUniv.innerText = iden.university || '';
       document.getElementById('identitas-fakultas').innerText = iden.faculty || '';
