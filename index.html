@@ -1852,8 +1852,7 @@
         </div>
 
         <div style="text-align: center; margin-top: 2rem;">
-          <a href="https://www.linkedin.com/in/lspusparatih/" class="link-text" target="_blank"
-            rel="noopener noreferrer">Lihat 6 organisasi lainnya di LinkedIn →</a>
+          <a href="pengalaman.html" class="link-text" id="btn-more-experience">Lihat seluruh pengalaman & organisasi →</a>
         </div>
       </div>
     </section>
@@ -2215,7 +2214,7 @@
       if (expCont) {
         expCont.innerHTML = '';
 
-        data.experience.forEach(exp => {
+        data.experience.slice(0, 3).forEach(exp => {
           const item = document.createElement('article');
           item.className = 'card-experience reveal';
           item.innerHTML = `
@@ -2230,6 +2229,14 @@
           `;
           expCont.appendChild(item);
         });
+
+        const btnMoreExp = document.getElementById('btn-more-experience');
+        if (btnMoreExp && data.experience.length > 3) {
+          btnMoreExp.innerText = `Lihat ${data.experience.length - 3} organisasi/pengalaman lainnya →`;
+          btnMoreExp.style.display = 'inline-flex';
+        } else if (btnMoreExp) {
+          btnMoreExp.style.display = 'none';
+        }
       }
 
       initScrollAnimations();
