@@ -1453,8 +1453,11 @@
   <div id="image-modal" class="image-modal-overlay" aria-hidden="true">
     <div class="image-modal-content">
       <button class="image-modal-close" id="modal-close-btn" aria-label="Tutup Preview">&times;</button>
-      <img id="modal-img" src="" alt="Sertifikat Preview">
-      <div id="modal-caption" class="image-modal-caption"></div>
+      <img id="modal-img" src="" alt="Preview">
+      <div style="display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 16px; width: 100%;">
+        <div id="modal-caption" class="image-modal-caption" style="margin-top: 0; max-width: none;"></div>
+        <a id="modal-download-btn" href="#" target="_blank" class="btn btn-primary" style="display: none; padding: 6px 14px; font-size: 13px; border-radius: 20px; white-space: nowrap;">Unduh</a>
+      </div>
     </div>
   </div>
 
@@ -2110,8 +2113,11 @@
 
       const cvBtn = document.getElementById('hero-cv-btn');
       if (cvBtn && iden.cv_url && iden.cv_url.trim() !== "") {
-        cvBtn.href = iden.cv_url;
         cvBtn.style.display = 'inline-flex';
+        cvBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          openImageModal(iden.cv_url, "Curriculum Vitae", iden.name || "CV", iden.cv_url);
+        });
       }
 
       const kontakLocation = document.querySelector('#kontak-location');
@@ -2184,7 +2190,7 @@
           if (hasImage) {
             card.classList.add('has-preview');
             card.addEventListener('click', () => {
-              openImageModal(ach.image, ach.title, ach.issuer);
+              openImageModal(ach.image, ach.title, ach.issuer, ach.image);
             });
           }
 
@@ -2233,6 +2239,7 @@
     const modalImg = document.getElementById('modal-img');
     const modalCaption = document.getElementById('modal-caption');
     const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalDownloadBtn = document.getElementById('modal-download-btn');
 
     function getRawImageUrl(url) {
       if (!url) return url;
@@ -2254,10 +2261,18 @@
       return url;
     }
 
-    function openImageModal(imgUrl, title, issuer) {
+    function openImageModal(imgUrl, title, issuer, downloadUrl = null) {
       if (imageModal && modalImg && modalCaption) {
         modalImg.src = getRawImageUrl(imgUrl);
         modalCaption.innerText = `${title} — ${issuer}`;
+        
+        if (downloadUrl && modalDownloadBtn) {
+          modalDownloadBtn.href = downloadUrl;
+          modalDownloadBtn.style.display = 'inline-flex';
+        } else if (modalDownloadBtn) {
+          modalDownloadBtn.style.display = 'none';
+        }
+
         imageModal.classList.add('show');
         imageModal.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
