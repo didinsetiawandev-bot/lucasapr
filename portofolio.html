@@ -2083,7 +2083,7 @@
     let _ssImages = [], _ssIndex = 0;
     function getRawImageUrl2(url) {
       if (!url) return url;
-      const m = url.match(/drive.google.com/file/d/([a-zA-Z0-9_-]+)/);
+      const m = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
       if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`;
       return url;
     }
