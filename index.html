@@ -921,9 +921,6 @@
       }
     }
 
-    .keahlian-card h3 {
-      font-size: 1.25rem;
-      font-weight: 600;
       color: var(--text-primary);
       margin-bottom: 1.5rem;
       display: flex;
@@ -950,6 +947,8 @@
       border-radius: 24px;
       padding: 7px 14px;
       font: 500 13px var(--font-body);
+      transition: all 0.2s ease;
+      text-decoration: none;
     }
 
     .chip-soft {
@@ -964,6 +963,14 @@
       border-radius: 24px;
       padding: 7px 14px;
       font: 500 13px var(--font-body);
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    a.chip-hard:hover, a.chip-soft:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      filter: brightness(1.1);
     }
 
     /* ── Pencapaian & Sertifikat Section ───────── */
@@ -2532,7 +2539,16 @@
         const sparkleIcon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="chip-icon"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707-.707M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>`;
 
         data.skills.forEach(skill => {
-          const chip = document.createElement('span');
+          let chip;
+          const link = skill.link || skill.url || '';
+          if (link && link !== '#') {
+            chip = document.createElement('a');
+            chip.href = link;
+            chip.target = '_blank';
+          } else {
+            chip = document.createElement('span');
+          }
+          
           const isHard = (skill.category || '').toLowerCase() === 'hard';
           chip.className = isHard ? 'chip-hard' : 'chip-soft';
           chip.innerHTML = `${isHard ? chartIcon : sparkleIcon}${skill.name || ''}`;

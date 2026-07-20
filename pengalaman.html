@@ -911,9 +911,6 @@
       }
     }
 
-    .keahlian-card h3 {
-      font-size: 1.25rem;
-      font-weight: 600;
       color: var(--text-primary);
       margin-bottom: 1.5rem;
       display: flex;
@@ -940,6 +937,8 @@
       border-radius: 24px;
       padding: 7px 14px;
       font: 500 13px var(--font-body);
+      transition: all 0.2s ease;
+      text-decoration: none;
     }
 
     .chip-soft {
@@ -954,6 +953,14 @@
       border-radius: 24px;
       padding: 7px 14px;
       font: 500 13px var(--font-body);
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    a.chip-hard:hover, a.chip-soft:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      filter: brightness(1.1);
     }
 
     /* ── Pencapaian & Sertifikat Section ───────── */
