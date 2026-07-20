@@ -38,7 +38,7 @@ const uiJsEnd   = idx.lastIndexOf('</script>') + 9;
 const uiJsBlock = idx.substring(uiJsStart, uiJsEnd);
 
 const themeInitSnippet = `    (function() {
-      const savedTheme = localStorage.getItem('theme') || 'dark';
+      const savedTheme = localStorage.getItem('theme') || 'light';
       if (savedTheme === 'light') document.body.classList.add('light-theme');
     })();`;
 

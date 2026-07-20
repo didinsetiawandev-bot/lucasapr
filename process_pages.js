@@ -100,7 +100,7 @@ function buildNavbar(activePage) {
 // ─── Theme init snippet
 const themeInitSnippet = `    // Theme initialization
     (function() {
-      const savedTheme = localStorage.getItem('theme') || 'dark';
+      const savedTheme = localStorage.getItem('theme') || 'light';
       if (savedTheme === 'light') {
         document.body.classList.add('light-theme');
       }
