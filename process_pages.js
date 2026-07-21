@@ -97,6 +97,13 @@ function buildNavbar(activePage) {
   </div>`;
 }
 
+// ─── Extract JS blocks from index.html
+const slideshowJsStart = idx.indexOf('// ── Slideshow Modal (Experience Gallery)');
+const slideshowJsEnd   = idx.indexOf('// Offline toast controller', slideshowJsStart);
+const slideshowJsBlock = slideshowJsStart !== -1 && slideshowJsEnd !== -1 
+  ? idx.substring(slideshowJsStart, slideshowJsEnd)
+  : '';
+
 // ─── Theme init snippet
 const themeInitSnippet = `    // Theme initialization
     (function() {
@@ -417,6 +424,8 @@ ${buildNavbar('pengalaman')}
     if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeImageModal);
     if (imageModal) imageModal.addEventListener('click', e => { if(e.target===imageModal) closeImageModal(); });
     document.addEventListener('keydown', e => { if(e.key==='Escape') closeImageModal(); });
+
+    ${slideshowJsBlock}
 
     // ─── FAST LOADER — only fetch experience + social tabs ───────────────────
     async function initGoogleSheets() {
