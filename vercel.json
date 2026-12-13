@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    { "source": "/tools/pdf", "destination": "/tools/pdf/index.html" },
+    { "source": "/pdf-tools", "destination": "/tools/pdf/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/tools/pdf/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}

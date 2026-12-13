@@ -1,0 +1,43 @@
+/** Warna dibaca dari CSS variables di src/theme.css (disalin dari token portofolio, mendukung dark & light). */
+export default {
+  content: ['./index.html', './src/**/*.{js,jsx}'],
+  theme: {
+    extend: {
+      colors: {
+        bg: 'rgb(var(--c-bg) / <alpha-value>)',
+        surface: 'rgb(var(--c-surface) / <alpha-value>)',
+        raised: 'rgb(var(--c-raised) / <alpha-value>)',
+        deep: 'rgb(var(--c-deep) / <alpha-value>)',
+        line: 'rgb(var(--c-line) / <alpha-value>)',
+        linesubtle: 'rgb(var(--c-linesubtle) / <alpha-value>)',
+        linemuted: 'rgb(var(--c-linemuted) / <alpha-value>)',
+        ink: 'rgb(var(--c-ink) / <alpha-value>)',
+        ink2: 'rgb(var(--c-ink2) / <alpha-value>)',
+        muted: 'rgb(var(--c-muted) / <alpha-value>)',
+        faint: 'rgb(var(--c-faint) / <alpha-value>)',
+        iris: 'rgb(var(--c-iris) / <alpha-value>)',
+        violet: 'rgb(var(--c-violet) / <alpha-value>)',
+        orchid: 'rgb(var(--c-orchid) / <alpha-value>)',
+        pink: 'rgb(var(--c-pink) / <alpha-value>)',
+        warmdark: 'rgb(var(--c-warmdark) / <alpha-value>)',
+        warmmid: 'rgb(var(--c-warmmid) / <alpha-value>)',
+        warmrose: 'rgb(var(--c-warmrose) / <alpha-value>)',
+        lv: 'rgb(var(--c-lv) / <alpha-value>)',
+        tagiris: 'rgb(var(--c-tagiris) / <alpha-value>)',
+        tagwarm: 'rgb(var(--c-tagwarm) / <alpha-value>)',
+        err: 'rgb(var(--c-err) / <alpha-value>)',
+        errbg: 'rgb(var(--c-errbg) / <alpha-value>)',
+        ok: 'rgb(var(--c-ok) / <alpha-value>)',
+        okbg: 'rgb(var(--c-okbg) / <alpha-value>)',
+        warn: 'rgb(var(--c-warn) / <alpha-value>)',
+        warnbg: 'rgb(var(--c-warnbg) / <alpha-value>)',
+      },
+      fontFamily: {
+        display: ["'Cormorant Garamond'", 'serif'],
+        sans: ["'Plus Jakarta Sans'", 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ["'Space Mono'", 'monospace'],
+      },
+    },
+  },
+  plugins: [],
+}
