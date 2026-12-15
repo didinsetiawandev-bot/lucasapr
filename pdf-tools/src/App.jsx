@@ -1,13 +1,15 @@
 import { lazy, Suspense, useState } from 'react'
-import { ArrowLeft, FileText, Layers, LayoutGrid, Loader2, Moon, ShieldCheck, Sun } from 'lucide-react'
+import { ArrowLeft, FileText, Image as ImageIcon, Layers, LayoutGrid, Loader2, Moon, ShieldCheck, Sun } from 'lucide-react'
 
 // Setiap alat dimuat saat pertama dibuka (code-splitting) — pdfjs / pdf-lib / jszip
 // hanya diunduh ketika benar-benar diperlukan.
+const ImageTool = lazy(() => import('./ImageTool'))
 const PdfTool = lazy(() => import('./PdfTool'))
 const MergeTool = lazy(() => import('./MergeTool'))
 const PagesTool = lazy(() => import('./PagesTool'))
 
 const TABS = [
+  { id: 'gambar', label: 'Resize Gambar', short: 'Gambar', icon: ImageIcon },
   { id: 'pdf', label: 'Kompres & Resize', short: 'Kompres', icon: FileText },
   { id: 'gabung', label: 'Gabung PDF', short: 'Gabung', icon: Layers },
   { id: 'kelola', label: 'Pisah & Atur Halaman', short: 'Pisah', icon: LayoutGrid },
@@ -19,9 +21,12 @@ const Loading = () => (
   </div>
 )
 
+const initialTab = /\/tools\/image|#gambar/.test(location.pathname + location.hash) ? 'gambar' : 'pdf'
+
 export default function App() {
-  const [tab, setTab] = useState('pdf')
-  const [visited, setVisited] = useState(() => new Set(['pdf']))
+  // /tools/image/ atau #gambar -> tab gambar; selain itu tab PDF
+  const [tab, setTab] = useState(initialTab)
+  const [visited, setVisited] = useState(() => new Set([initialTab]))
   const [handoff, setHandoff] = useState(null) // PDF hasil gabungan -> alat kompres/resize
   const [light, setLight] = useState(() => document.documentElement.classList.contains('light-theme'))
 
@@ -66,16 +71,16 @@ export default function App() {
 
       <div className="mx-auto max-w-4xl px-4 pt-8">
         <h1 className="font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
-          Alat <span className="text-grad">PDF</span>
+          Alat <span className="text-grad">Dokumen</span>
         </h1>
         <p className="mt-2 text-sm text-ink2 sm:text-base">
-          Perkecil, gabung, pisah, dan susun ulang halaman PDF langsung di perangkat Anda.
+          Resize gambar, kompres, gabung, pisah, dan susun ulang PDF langsung di perangkat Anda.
         </p>
         <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-okbg px-3 py-1 text-xs font-medium text-ok">
           <ShieldCheck className="h-4 w-4" /> 100% diproses di browser — file tidak pernah diunggah ke server
         </p>
 
-        <nav className="mt-6 grid grid-cols-3 gap-1 rounded-2xl border border-line bg-deep p-1 sm:inline-flex" role="tablist" aria-label="Fitur PDF">
+        <nav className="mt-6 grid grid-cols-4 gap-1 rounded-2xl border border-line bg-deep p-1 sm:inline-flex" role="tablist" aria-label="Fitur PDF">
           {TABS.map(({ id, label, short, icon: Icon }) => (
             <button
               key={id}
@@ -96,6 +101,7 @@ export default function App() {
 
       {/* alat yang sudah dibuka tetap terpasang agar progres tidak hilang saat berpindah tab */}
       <Suspense fallback={<Loading />}>
+        <div hidden={tab !== 'gambar'}>{visited.has('gambar') && <ImageTool />}</div>
         <div hidden={tab !== 'pdf'}>{visited.has('pdf') && <PdfTool incoming={handoff} />}</div>
         <div hidden={tab !== 'gabung'}>{visited.has('gabung') && <MergeTool onCompress={sendToPdfTool} />}</div>
         <div hidden={tab !== 'kelola'}>{visited.has('kelola') && <PagesTool />}</div>

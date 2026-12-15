@@ -1,7 +1,10 @@
 {
   "rewrites": [
     { "source": "/tools/pdf", "destination": "/tools/pdf/index.html" },
-    { "source": "/pdf-tools", "destination": "/tools/pdf/index.html" }
+    { "source": "/pdf-tools", "destination": "/tools/pdf/index.html" },
+    { "source": "/tools/image", "destination": "/tools/pdf/index.html" },
+    { "source": "/tools/image/", "destination": "/tools/pdf/index.html" },
+    { "source": "/image-tools", "destination": "/tools/pdf/index.html" }
   ],
   "headers": [
     {
