@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { ArrowLeft, FileOutput, FileText, Image as ImageIcon, Layers, LayoutGrid, Loader2, Moon, ShieldCheck, Sun } from 'lucide-react'
+import { ArrowLeft, FileOutput, FileText, Image as ImageIcon, Layers, LayoutGrid, Loader2, Moon, PenTool, ShieldCheck, Sun } from 'lucide-react'
 
 // Setiap alat dimuat saat pertama dibuka (code-splitting) — pdfjs / pdf-lib / jszip / docx
 // hanya diunduh ketika benar-benar diperlukan.
@@ -8,6 +8,7 @@ const PdfTool = lazy(() => import('./PdfTool'))
 const MergeTool = lazy(() => import('./MergeTool'))
 const PagesTool = lazy(() => import('./PagesTool'))
 const PdfToWordTool = lazy(() => import('./PdfToWordTool'))
+const SignTool = lazy(() => import('./SignTool'))
 
 const TABS = [
   { id: 'gambar', label: 'Resize Gambar', short: 'Gambar', icon: ImageIcon },
@@ -15,6 +16,7 @@ const TABS = [
   { id: 'gabung', label: 'Gabung PDF', short: 'Gabung', icon: Layers },
   { id: 'kelola', label: 'Pisah & Atur', short: 'Pisah', icon: LayoutGrid },
   { id: 'word', label: 'PDF ke Word', short: 'Ke Word', icon: FileOutput },
+  { id: 'ttd', label: 'Tanda Tangan', short: 'TTD PDF', icon: PenTool },
 ]
 
 const Loading = () => (
@@ -28,11 +30,13 @@ const initialTab = /\/tools\/image|#gambar/.test(route)
   ? 'gambar'
   : /\/tools\/pdf-to-word|\/pdf-to-word|#word/.test(route)
     ? 'word'
-    : /#gabung/.test(route)
-      ? 'gabung'
-      : /#kelola/.test(route)
-        ? 'kelola'
-        : 'pdf'
+    : /\/tools\/sign|\/sign-pdf|#ttd|#sign/.test(route)
+      ? 'ttd'
+      : /#gabung/.test(route)
+        ? 'gabung'
+        : /#kelola/.test(route)
+          ? 'kelola'
+          : 'pdf'
 
 export default function App() {
   // /tools/image/ -> tab gambar; /tools/pdf-to-word/ -> tab PDF ke Word; selain itu tab PDF
@@ -85,24 +89,24 @@ export default function App() {
           Alat <span className="text-grad">Dokumen</span>
         </h1>
         <p className="mt-2 text-sm text-ink2 sm:text-base">
-          Resize gambar, kompres, gabung, pisah, atur halaman, dan konversi PDF ke Word langsung di perangkat Anda.
+          Resize gambar, kompres, gabung, pisah, konversi PDF ke Word, dan bubuhkan tanda tangan PDF langsung di perangkat Anda.
         </p>
         <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-okbg px-3 py-1 text-xs font-medium text-ok">
           <ShieldCheck className="h-4 w-4" /> 100% diproses di browser — file tidak pernah diunggah ke server
         </p>
 
-        <nav className="mt-6 grid grid-cols-5 gap-1 rounded-2xl border border-line bg-deep p-1 sm:inline-flex sm:flex-wrap" role="tablist" aria-label="Fitur Alat Dokumen">
+        <nav className="mt-6 grid grid-cols-3 gap-1 rounded-2xl border border-line bg-deep p-1 sm:inline-flex sm:flex-wrap" role="tablist" aria-label="Fitur Alat Dokumen">
           {TABS.map(({ id, label, short, icon: Icon }) => (
             <button
               key={id}
               role="tab"
               aria-selected={tab === id}
               onClick={() => open(id)}
-              className={`inline-flex flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl px-1 py-2 text-[11px] font-medium transition sm:flex-row sm:gap-1.5 sm:px-4 sm:py-2.5 sm:text-sm ${
+              className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-medium transition sm:px-3.5 sm:py-2.5 sm:text-sm ${
                 tab === id ? 'bg-grad text-white shadow-sm' : 'text-ink2 hover:bg-raised hover:text-ink'
               }`}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-4 w-4 flex-none" />
               <span className="sm:hidden">{short}</span>
               <span className="hidden sm:inline">{label}</span>
             </button>
@@ -117,6 +121,7 @@ export default function App() {
         <div hidden={tab !== 'gabung'}>{visited.has('gabung') && <MergeTool onCompress={sendToPdfTool} />}</div>
         <div hidden={tab !== 'kelola'}>{visited.has('kelola') && <PagesTool />}</div>
         <div hidden={tab !== 'word'}>{visited.has('word') && <PdfToWordTool />}</div>
+        <div hidden={tab !== 'ttd'}>{visited.has('ttd') && <SignTool />}</div>
       </Suspense>
 
       <footer className="mx-auto mt-16 max-w-4xl border-t border-line px-4 py-8 text-center text-xs text-muted">

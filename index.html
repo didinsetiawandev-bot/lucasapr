@@ -794,8 +794,20 @@
 
     .tools-hub-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .tools-hub-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .tools-hub-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .tools-shortcut {
@@ -2309,6 +2321,10 @@
             <a href="/tools/pdf-to-word/" id="btn-open-pdf-to-word" class="tools-shortcut">
               <span class="tools-shortcut-title">PDF ke Word (.docx) <span class="tools-shortcut-arrow">→</span></span>
               <span class="tools-shortcut-desc">Ekstrak teks, tabel, &amp; gambar tanda tangan (PNG transparan).</span>
+            </a>
+            <a href="/tools/sign/" id="btn-open-sign-pdf" class="tools-shortcut">
+              <span class="tools-shortcut-title">Tanda Tangan PDF <span class="tools-shortcut-arrow">→</span></span>
+              <span class="tools-shortcut-desc">Bubuhkan TTD (gambar langsung, unggah PNG/JPG, atau ketik) ke PDF.</span>
             </a>
           </div>
         </div>
