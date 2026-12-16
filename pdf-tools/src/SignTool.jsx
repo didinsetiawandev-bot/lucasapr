@@ -13,6 +13,8 @@ import {
   PenTool,
   Plus,
   RefreshCw,
+  RotateCcw,
+  RotateCw,
   Sparkles,
   Trash2,
   Type,
@@ -26,6 +28,7 @@ import { isPdfFile, openPdf, renderThumb } from './utils/pdfTools'
 import {
   TYPED_STYLES,
   cropCanvasToPng,
+  normalizeAngle,
   prepareUploadedSignature,
   renderPageToCanvas,
   renderTypedSignature,
@@ -46,7 +49,7 @@ const STROKE_WIDTHS = [
 
 const CREATOR_TABS = [
   { id: 'draw', label: 'Gambar', icon: PenTool },
-  { id: 'upload', label: 'Unggah TTD', icon: Upload },
+  { id: 'upload', label: 'Unggah', icon: Upload },
   { id: 'type', label: 'Ketik', icon: Type },
 ]
 
@@ -85,54 +88,48 @@ export default function SignTool() {
   const [creatorTab, setCreatorTab] = useState('draw')
   const [inkColor, setInkColor] = useState(INK_COLORS[0].hex)
   const [strokePx, setStrokePx] = useState(STROKE_WIDTHS[1].px)
-  const [strokes, setStrokes] = useState([]) // array of { color, width, pts: [{x,y}] }
+  const [strokes, setStrokes] = useState([])
   const drawingRef = useRef(false)
   const padCanvasRef = useRef(null)
 
-  // Unggah gambar TTD
+  // Unggah gambar TTD + rotasi sebelum dipasang
   const [uploadFile, setUploadFile] = useState(null)
-  const [uploadPreview, setUploadPreview] = useState(null) // { url, blob, bytes, width, height, aspect, hasWhiteBg, removedWhite }
+  const [uploadPreview, setUploadPreview] = useState(null) // { url, blob, bytes, width, height, aspect, hasWhiteBg, removedWhite, angle }
   const [uploadRemoveWhite, setUploadRemoveWhite] = useState(true)
+  const [uploadAngle, setUploadAngle] = useState(0)
   const [uploadErr, setUploadErr] = useState('')
   const sigInputRef = useRef(null)
 
   // Ketik TTD / nama / tanggal
   const [typedText, setTypedText] = useState('')
   const [typedStyle, setTypedStyle] = useState('caligraphy')
-  const [typedPreview, setTypedPreview] = useState(null) // { url, blob, bytes, width, height, aspect }
+  const [typedPreview, setTypedPreview] = useState(null)
 
   // Koleksi tanda tangan tersimpan & penempatan pada halaman PDF
   const [signatures, setSignatures] = useState([]) // [{ id, label, url, bytes, aspect }]
-  const [placements, setPlacements] = useState([]) // [{ id, sigId, pageNo, x, y, w, h, opacity }]
+  const [placements, setPlacements] = useState([]) // [{ id, sigId, pageNo, x, y, w, h, rotation, opacity }]
   const [selectedId, setSelectedId] = useState(null)
 
   // Simpan hasil PDF
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState(null)
   const [runErr, setRunErr] = useState('')
-  const [result, setResult] = useState(null) // { blob, filename, pages, signedCount, signedPages, thumb }
+  const [result, setResult] = useState(null)
 
   const pageCanvasRef = useRef(null)
   const stageRef = useRef(null)
   const dragRef = useRef(null)
 
-  // Lepaskan PDF & object URL saat unmount
   useEffect(() => {
-    return () => {
-      pdfState?.pdf?.destroy?.()
-    }
+    return () => { pdfState?.pdf?.destroy?.() }
   }, [pdfState])
 
   useEffect(() => {
-    return () => {
-      if (uploadPreview?.url) URL.revokeObjectURL(uploadPreview.url)
-    }
+    return () => { if (uploadPreview?.url) URL.revokeObjectURL(uploadPreview.url) }
   }, [uploadPreview])
 
   useEffect(() => {
-    return () => {
-      if (typedPreview?.url) URL.revokeObjectURL(typedPreview.url)
-    }
+    return () => { if (typedPreview?.url) URL.revokeObjectURL(typedPreview.url) }
   }, [typedPreview])
 
   // Render halaman PDF aktif saat berubah
@@ -141,16 +138,10 @@ export default function SignTool() {
     let cancelled = false
     setRenderingPage(true)
     renderPageToCanvas(pdfState.pdf, pageNo, pageCanvasRef.current, 760)
-      .then((info) => {
-        if (!cancelled) setPageAspect(info.aspect)
-      })
+      .then((info) => { if (!cancelled) setPageAspect(info.aspect) })
       .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setRenderingPage(false)
-      })
-    return () => {
-      cancelled = true
-    }
+      .finally(() => { if (!cancelled) setRenderingPage(false) })
+    return () => { cancelled = true }
   }, [pdfState, pageNo])
 
   // Gambar ulang seluruh goresan di pad tanda tangan
@@ -287,18 +278,17 @@ export default function SignTool() {
     })
   }
 
-  const onPadUp = () => {
-    drawingRef.current = false
-  }
+  const onPadUp = () => { drawingRef.current = false }
 
-  // Upload file gambar TTD
-  const handleSigImageUpload = async (file, forceRemoveWhite = null) => {
+  // Upload file gambar TTD + opsi hapus latar putih & rotasi
+  const processUploadedSig = async (file, forceRemoveWhite, angle) => {
     if (!file) return
     setUploadErr('')
     try {
-      const res = await prepareUploadedSignature(file, { removeWhite: forceRemoveWhite })
+      const res = await prepareUploadedSignature(file, { removeWhite: forceRemoveWhite, angle })
       setUploadFile(file)
       setUploadRemoveWhite(res.removedWhite)
+      setUploadAngle(res.angle)
       setUploadPreview({ ...res, url: URL.createObjectURL(res.blob) })
     } catch (e) {
       setUploadErr(e.message || 'Gagal memuat gambar tanda tangan.')
@@ -307,28 +297,31 @@ export default function SignTool() {
 
   const toggleUploadRemoveWhite = async () => {
     if (!uploadFile) return
-    const next = !uploadRemoveWhite
-    await handleSigImageUpload(uploadFile, next)
+    await processUploadedSig(uploadFile, !uploadRemoveWhite, uploadAngle)
+  }
+
+  const rotateUploadedSig = async (nextAngle) => {
+    if (!uploadFile) return
+    const norm = normalizeAngle(nextAngle)
+    await processUploadedSig(uploadFile, uploadRemoveWhite, norm)
   }
 
   // Pasang sebuah signature asset ke halaman aktif
   const placeSignatureOnPage = (sig, targetPage = pageNo) => {
-    // Lebar awal proporsional (~26% lebar halaman, tinggi disesuaikan rasio gambar dan rasio halaman)
-    const w = Math.min(0.42, Math.max(0.18, 0.26))
-    const h = Math.min(0.35, Math.max(0.04, (w * pageAspect) / sig.aspect))
-    // Letakkan di kanan bawah (posisi lazim "Hormat Saya,"), sedikit digeser jika sudah ada TTD lain
+    const w = Math.min(0.4, Math.max(0.16, sig.aspect < 1 ? 0.18 : 0.26))
+    const h = Math.min(0.36, Math.max(0.04, (w * pageAspect) / sig.aspect))
     const samePageCount = placements.filter((p) => p.pageNo === targetPage).length
     const offset = (samePageCount % 4) * 0.03
     const x = Math.max(0.05, Math.min(0.95 - w, 0.62 - offset))
     const y = Math.max(0.05, Math.min(0.95 - h, 0.72 - offset))
     const id = nextId('pl')
-    setPlacements((list) => [...list, { id, sigId: sig.id, pageNo: targetPage, x, y, w, h, opacity: 1 }])
+    setPlacements((list) => [...list, { id, sigId: sig.id, pageNo: targetPage, x, y, w, h, rotation: 0, opacity: 1 }])
     setSelectedId(id)
     setResult(null)
     setRunErr('')
   }
 
-  // Tambahkan TTD dari tab pembuat aktif (Gambar / Unggah / Ketik) -> simpan ke tray & langsung pasang ke halaman
+  // Tambahkan TTD dari tab pembuat aktif -> simpan ke tray & langsung pasang ke halaman
   const addCreatedSignature = async () => {
     setRunErr('')
     let created = null
@@ -351,7 +344,8 @@ export default function SignTool() {
         return
       }
       created = uploadPreview
-      label = uploadFile?.name?.replace(/\.[^.]+$/, '') || `TTD Gambar #${signatures.length + 1}`
+      const baseLabel = uploadFile?.name?.replace(/\.[^.]+$/, '') || `TTD Unggah #${signatures.length + 1}`
+      label = uploadAngle ? `${baseLabel} (${uploadAngle}°)` : baseLabel
     } else {
       if (!typedPreview || !typedText.trim()) {
         setRunErr('Ketik nama atau teks tanda tangan terlebih dahulu.')
@@ -372,7 +366,7 @@ export default function SignTool() {
     placeSignatureOnPage(sig, pageNo)
   }
 
-  // Drag & Resize pada halaman PDF
+  // Drag (move), Resize, dan Rotate interaktif pada halaman PDF
   const startInteraction = (e, placement, mode) => {
     e.preventDefault()
     e.stopPropagation()
@@ -380,15 +374,23 @@ export default function SignTool() {
     const stage = stageRef.current
     if (!stage) return
     const rect = stage.getBoundingClientRect()
+    const centerX = rect.left + (placement.x + placement.w / 2) * rect.width
+    const centerY = rect.top + (placement.y + placement.h / 2) * rect.height
+    const startPointerAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI)
+
     dragRef.current = {
       id: placement.id,
-      mode, // 'move' | 'resize'
+      mode, // 'move' | 'resize' | 'rotate'
       startX: e.clientX,
       startY: e.clientY,
       origX: placement.x,
       origY: placement.y,
       origW: placement.w,
       origH: placement.h,
+      origRot: placement.rotation || 0,
+      centerX,
+      centerY,
+      startPointerAngle,
       rectW: rect.width,
       rectH: rect.height,
     }
@@ -399,18 +401,27 @@ export default function SignTool() {
     const d = dragRef.current
     if (!d) return
     e.preventDefault()
-    const dx = (e.clientX - d.startX) / d.rectW
-    const dy = (e.clientY - d.startY) / d.rectH
 
     setPlacements((list) =>
       list.map((p) => {
         if (p.id !== d.id) return p
         if (d.mode === 'move') {
+          const dx = (e.clientX - d.startX) / d.rectW
+          const dy = (e.clientY - d.startY) / d.rectH
           const nx = Math.max(0, Math.min(1 - p.w, d.origX + dx))
           const ny = Math.max(0, Math.min(1 - p.h, d.origY + dy))
           return { ...p, x: nx, y: ny }
         }
+        if (d.mode === 'rotate') {
+          const curAngle = Math.atan2(e.clientY - d.centerY, e.clientX - d.centerX) * (180 / Math.PI)
+          const raw = normalizeAngle(d.origRot + (curAngle - d.startPointerAngle))
+          // Magnet ringan ke kelipatan 90° saat sangat dekat (<= 3°) agar mudah lurus
+          const snapTargets = [-180, -90, 0, 90, 180]
+          const snapped = snapTargets.find((t) => Math.abs(raw - t) <= 3)
+          return { ...p, rotation: snapped !== undefined ? (snapped === -180 ? 180 : snapped) : raw }
+        }
         // Resize proporsional dari sudut kanan-bawah
+        const dx = (e.clientX - d.startX) / d.rectW
         const ratio = d.origH / Math.max(0.001, d.origW)
         const maxW = Math.min(0.95 - d.origX, (0.98 - d.origY) / ratio)
         const nw = Math.max(0.06, Math.min(maxW, d.origW + dx))
@@ -421,9 +432,7 @@ export default function SignTool() {
     setResult(null)
   }
 
-  const endInteraction = () => {
-    dragRef.current = null
-  }
+  const endInteraction = () => { dragRef.current = null }
 
   const removePlacement = (id) => {
     setPlacements((list) => list.filter((p) => p.id !== id))
@@ -444,8 +453,8 @@ export default function SignTool() {
     setResult(null)
   }
 
-  const updateOpacity = (id, opacity) => {
-    setPlacements((list) => list.map((p) => (p.id === id ? { ...p, opacity } : p)))
+  const updatePlacement = (id, patch) => {
+    setPlacements((list) => list.map((p) => (p.id === id ? { ...p, ...patch } : p)))
     setResult(null)
   }
 
@@ -463,7 +472,6 @@ export default function SignTool() {
         .filter((p) => p.bytes)
 
       const res = await signPdf(pdfState.file, enriched, setProgress)
-      // Render thumbnail halaman pertama yang bertanda tangan untuk pratinjau hasil
       let thumb = null
       try {
         const previewPdf = await openPdf(res.blob)
@@ -474,9 +482,7 @@ export default function SignTool() {
         } finally {
           previewPdf.pdf.destroy()
         }
-      } catch {
-        /* pratinjau opsional */
-      }
+      } catch { /* pratinjau opsional */ }
       setResult({ ...res, thumb })
     } catch (e) {
       setRunErr(e.message || 'Gagal menyimpan PDF bertanda tangan.')
@@ -492,7 +498,7 @@ export default function SignTool() {
   const pct = progress ? Math.round((progress.done / Math.max(1, progress.total)) * 100) : 0
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:py-8">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       {/* Langkah 1: Unggah PDF */}
       {!pdfState ? (
         <div className="space-y-3">
@@ -500,151 +506,158 @@ export default function SignTool() {
             onFiles={onPdfFiles}
             multiple={false}
             accept=".pdf,application/pdf"
-            badges={['PDF', 'Gambar TTD', 'Unggah PNG/JPG', 'Ketik']}
+            badges={['PDF', 'Gambar TTD', 'Unggah PNG/JPG + Putar', 'Ketik']}
             buttonLabel="Pilih File PDF"
             title="Tarik & lepas PDF untuk ditandatangani"
             subtitle="atau pilih dari perangkat Anda — teks & kualitas asli PDF tetap terjaga"
           />
           {checking && (
             <div className="flex items-center gap-2 rounded-xl bg-surface p-4 text-sm text-ink2 shadow-sm ring-1 ring-linemuted">
-              <Loader2 className="h-4 w-4 animate-spin text-lv" /> Membuka file PDF…
+              <Loader2 className="h-4 w-4 animate-spin text-lv" aria-hidden="true" /> Membuka file PDF…
             </div>
           )}
           {loadErr && (
             <div role="alert" data-testid="sign-error" className="fade-up flex items-start gap-2 rounded-xl bg-errbg p-4 text-sm text-err ring-1 ring-err/30">
-              <AlertCircle className="mt-0.5 h-4 w-4 flex-none" /> <span>{loadErr}</span>
+              <AlertCircle className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" /> <span>{loadErr}</span>
             </div>
           )}
         </div>
       ) : (
         <>
           {/* Bar Info File */}
-          <div className="fade-up flex items-center justify-between gap-3 rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-linemuted" data-testid="sign-file-card">
+          <div className="fade-up flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface px-5 py-4 shadow-sm ring-1 ring-linemuted" data-testid="sign-file-card">
             <div className="min-w-0">
               <div className="truncate font-medium text-ink" title={pdfState.file.name}>{pdfState.file.name}</div>
               <div className="mt-0.5 text-xs text-ink2">
                 {formatBytes(pdfState.file.size)} • {pdfState.pages} halaman • {placements.length} tanda tangan terpasang
               </div>
             </div>
-            <button onClick={resetAll} className="inline-flex flex-none items-center gap-1 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink2 hover:border-orchid hover:text-ink">
-              <X className="h-3.5 w-3.5" /> Ganti PDF
+            <button
+              type="button"
+              onClick={resetAll}
+              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-line px-3.5 py-1.5 text-xs font-medium text-ink2 transition-colors hover:border-orchid hover:text-ink"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" /> Ganti PDF
             </button>
           </div>
 
-          {/* Langkah 2: Buat / Pilih Tanda Tangan */}
-          <div className="fade-up rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-linemuted sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold text-ink">1. Buat atau Unggah Tanda Tangan</h3>
-              <div className="inline-flex rounded-xl border border-line bg-deep p-1" role="tablist" aria-label="Cara membuat tanda tangan">
-                {CREATOR_TABS.map(({ id, label, icon: Icon }) => (
-                  <button
-                    key={id}
-                    role="tab"
-                    aria-selected={creatorTab === id}
-                    data-testid={`sign-creator-${id}`}
-                    onClick={() => { setCreatorTab(id); setRunErr('') }}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                      creatorTab === id ? 'bg-iris text-white shadow-sm' : 'text-ink2 hover:text-ink'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" /> {label}
-                  </button>
-                ))}
+          {/* Layout 2 Kolom di Desktop (Panel TTD kiri sticky + Editor PDF kanan) agar tidak perlu bolak-balik scroll */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start">
+            {/* KOLOM KIRI: Pembuat & Daftar Tanda Tangan */}
+            <aside className="fade-up min-w-0 space-y-4 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-linemuted sm:p-6 lg:sticky lg:top-20">
+              <div>
+                <h2 className="text-base font-semibold text-ink">1. Buat atau Unggah TTD</h2>
+                <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-line bg-deep p-1" role="tablist" aria-label="Cara membuat tanda tangan">
+                  {CREATOR_TABS.map(({ id, label, icon: Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={creatorTab === id}
+                      data-testid={`sign-creator-${id}`}
+                      onClick={() => { setCreatorTab(id); setRunErr('') }}
+                      className={`inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors ${
+                        creatorTab === id ? 'bg-iris text-white shadow-sm' : 'text-ink2 hover:text-ink'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5 flex-none" aria-hidden="true" /> {label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* Mode A: Gambar Langsung */}
-            {creatorTab === 'draw' && (
-              <div className="mt-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-ink2">Warna:</span>
-                    {INK_COLORS.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        title={c.label}
-                        onClick={() => setInkColor(c.hex)}
-                        className={`h-6 w-6 rounded-full border-2 transition ${inkColor === c.hex ? 'scale-110 border-orchid ring-2 ring-iris/40' : 'border-line'}`}
-                        style={{ backgroundColor: c.hex }}
-                        aria-label={`Warna ${c.label}`}
-                      />
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-ink2">Tebal:</span>
-                    {STROKE_WIDTHS.map((sw) => (
-                      <button
-                        key={sw.id}
-                        type="button"
-                        onClick={() => setStrokePx(sw.px)}
-                        className={`rounded-full px-2.5 py-1 text-xs font-medium transition ${strokePx === sw.px ? 'bg-iris text-white' : 'bg-deep text-ink2 hover:text-ink'}`}
-                      >
-                        {sw.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="relative overflow-hidden rounded-xl border-2 border-dashed border-line bg-white">
-                  <canvas
-                    ref={padCanvasRef}
-                    width={840}
-                    height={260}
-                    data-testid="signature-pad"
-                    onPointerDown={onPadDown}
-                    onPointerMove={onPadMove}
-                    onPointerUp={onPadUp}
-                    onPointerCancel={onPadUp}
-                    className="h-40 w-full cursor-crosshair touch-none sm:h-44"
-                  />
-                  {!strokes.length && (
-                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">
-                      Goreskan tanda tangan di sini (mouse / layar sentuh)
+              {/* Mode A: Gambar Langsung */}
+              {creatorTab === 'draw' && (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs text-ink2">Tinta:</span>
+                      {INK_COLORS.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          title={c.label}
+                          onClick={() => setInkColor(c.hex)}
+                          className={`h-6 w-6 cursor-pointer rounded-full border-2 transition ${inkColor === c.hex ? 'scale-110 border-orchid ring-2 ring-iris/40' : 'border-line'}`}
+                          style={{ backgroundColor: c.hex }}
+                          aria-label={`Warna ${c.label}`}
+                        />
+                      ))}
                     </div>
-                  )}
-                  <div className="pointer-events-none absolute inset-x-8 bottom-7 border-b border-dashed border-slate-300" />
-                </div>
+                    <div className="flex items-center gap-1">
+                      {STROKE_WIDTHS.map((sw) => (
+                        <button
+                          key={sw.id}
+                          type="button"
+                          onClick={() => setStrokePx(sw.px)}
+                          className={`cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${strokePx === sw.px ? 'bg-iris text-white' : 'bg-deep text-ink2 hover:text-ink'}`}
+                        >
+                          {sw.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setStrokes((s) => s.slice(0, -1))}
-                    disabled={!strokes.length}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-deep px-3 py-2 text-xs font-medium text-ink2 hover:border-orchid hover:text-ink disabled:opacity-40"
-                  >
-                    <Undo2 className="h-3.5 w-3.5" /> Urungkan
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStrokes([])}
-                    disabled={!strokes.length}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-deep px-3 py-2 text-xs font-medium text-ink2 hover:border-orchid hover:text-ink disabled:opacity-40"
-                  >
-                    <Eraser className="h-3.5 w-3.5" /> Bersihkan
-                  </button>
+                  <div className="relative overflow-hidden rounded-xl border-2 border-dashed border-line bg-white">
+                    <canvas
+                      ref={padCanvasRef}
+                      width={640}
+                      height={240}
+                      data-testid="signature-pad"
+                      onPointerDown={onPadDown}
+                      onPointerMove={onPadMove}
+                      onPointerUp={onPadUp}
+                      onPointerCancel={onPadUp}
+                      className="h-36 w-full cursor-crosshair touch-none sm:h-40"
+                    />
+                    {!strokes.length && (
+                      <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center text-xs text-slate-400">
+                        Goreskan tanda tangan di sini (mouse / layar sentuh)
+                      </div>
+                    )}
+                    <div className="pointer-events-none absolute inset-x-6 bottom-6 border-b border-dashed border-slate-300" />
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setStrokes((s) => s.slice(0, -1))}
+                      disabled={!strokes.length}
+                      className="inline-flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-deep px-2.5 py-1.5 text-xs font-medium text-ink2 transition-colors hover:border-orchid hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Undo2 className="h-3.5 w-3.5" aria-hidden="true" /> Urungkan
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStrokes([])}
+                      disabled={!strokes.length}
+                      className="inline-flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-deep px-2.5 py-1.5 text-xs font-medium text-ink2 transition-colors hover:border-orchid hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Eraser className="h-3.5 w-3.5" aria-hidden="true" /> Bersihkan
+                    </button>
+                  </div>
+
                   <button
                     type="button"
                     onClick={addCreatedSignature}
                     data-testid="add-sig-btn"
-                    className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-iris px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-violet"
+                    className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-iris px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-violet"
                   >
-                    <Plus className="h-4 w-4" /> Pasang ke Halaman {pageNo}
+                    <Plus className="h-4 w-4" aria-hidden="true" /> Pasang ke Halaman {pageNo}
                   </button>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Mode B: Unggah Gambar TTD (PNG/JPG/WebP + Hapus Latar Putih) */}
-            {creatorTab === 'upload' && (
-              <div className="mt-4 space-y-3">
-                <div className="flex flex-wrap items-center gap-3">
+              {/* Mode B: Unggah Gambar TTD (PNG/JPG/WebP + Hapus Latar Putih + Rotasi!) */}
+              {creatorTab === 'upload' && (
+                <div className="space-y-3">
                   <button
                     type="button"
                     onClick={() => sigInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-iris bg-tagiris/40 px-4 py-2.5 text-sm font-medium text-lv transition hover:border-orchid hover:bg-tagiris"
+                    className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-iris bg-tagiris/40 px-4 py-2.5 text-sm font-medium text-lv transition-colors hover:border-orchid hover:bg-tagiris"
                   >
-                    <Upload className="h-4 w-4" /> {uploadFile ? 'Ganti Gambar TTD' : 'Pilih Gambar TTD (PNG/JPG)'}
+                    <Upload className="h-4 w-4" aria-hidden="true" />
+                    {uploadFile ? 'Ganti Gambar TTD' : 'Pilih Gambar TTD (PNG/JPG)'}
                   </button>
                   <input
                     ref={sigInputRef}
@@ -654,369 +667,490 @@ export default function SignTool() {
                     accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"
                     onChange={(e) => {
                       const f = e.target.files?.[0]
-                      if (f) handleSigImageUpload(f, null)
+                      if (f) processUploadedSig(f, null, 0)
                       e.target.value = ''
                     }}
                   />
-                  {uploadPreview && (
-                    <button
-                      type="button"
-                      onClick={toggleUploadRemoveWhite}
-                      data-testid="sig-upload-remove-bg"
-                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
-                        uploadRemoveWhite ? 'border-orchid bg-tagiris text-lv' : 'border-line bg-deep text-ink2 hover:border-orchid'
-                      }`}
-                    >
-                      <Sparkles className="h-3.5 w-3.5" />
-                      {uploadRemoveWhite ? 'Hapus Latar Putih: Aktif' : 'Hapus Latar Putih (Transparan)'}
-                    </button>
+
+                  {uploadErr && (
+                    <div role="alert" className="flex items-start gap-2 rounded-xl bg-errbg p-3 text-xs text-err ring-1 ring-err/30">
+                      <AlertCircle className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" /> <span>{uploadErr}</span>
+                    </div>
+                  )}
+
+                  {uploadPreview ? (
+                    <div className="space-y-3 rounded-xl border border-line bg-deep p-3.5">
+                      <div className="relative flex h-32 w-full items-center justify-center rounded-lg border border-line p-2.5" style={checkerStyle}>
+                        <img src={uploadPreview.url} alt="Pratinjau tanda tangan unggahan" className="max-h-full max-w-full object-contain" />
+                        {uploadAngle !== 0 && (
+                          <span data-testid="upload-angle-badge" className="absolute right-2 top-2 rounded-full bg-surface/95 px-2 py-0.5 font-mono text-[10px] font-semibold text-ink ring-1 ring-line">
+                            {uploadAngle}°
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 text-xs text-ink2">
+                        <span className="truncate font-medium text-ink" title={uploadFile?.name}>{uploadFile?.name}</span>
+                        <span className="flex-none font-mono">{uploadPreview.width}×{uploadPreview.height}</span>
+                      </div>
+
+                      {/* Kontrol Rotasi TTD Unggahan */}
+                      <div className="space-y-2 rounded-lg border border-line/70 bg-surface/60 p-2.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-ink">Putar Gambar TTD</span>
+                          <span className="font-mono text-ink2">{uploadAngle}°</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          <button
+                            type="button"
+                            data-testid="upload-rot-ccw"
+                            onClick={() => rotateUploadedSig(uploadAngle - 90)}
+                            className="inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-line bg-deep px-2 py-1 text-xs font-medium text-ink transition-colors hover:border-orchid"
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> -90°
+                          </button>
+                          <button
+                            type="button"
+                            data-testid="upload-rot-cw"
+                            onClick={() => rotateUploadedSig(uploadAngle + 90)}
+                            className="inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-line bg-deep px-2 py-1 text-xs font-medium text-ink transition-colors hover:border-orchid"
+                          >
+                            <RotateCw className="h-3.5 w-3.5" aria-hidden="true" /> +90°
+                          </button>
+                          <button
+                            type="button"
+                            disabled={uploadAngle === 0}
+                            onClick={() => rotateUploadedSig(0)}
+                            className="inline-flex min-h-[36px] cursor-pointer items-center justify-center rounded-lg border border-line bg-deep px-2 py-1 text-xs font-medium text-ink2 transition-colors hover:border-orchid hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            Reset
+                          </button>
+                        </div>
+                        <label className="flex items-center gap-2 pt-0.5 text-[11px] text-ink2">
+                          <span className="sr-only">Sudut rotasi halus</span>
+                          <input
+                            type="range"
+                            min="-180"
+                            max="180"
+                            step="1"
+                            value={uploadAngle}
+                            data-testid="upload-rot-slider"
+                            onChange={(e) => rotateUploadedSig(Number(e.target.value))}
+                            className="w-full accent-iris"
+                          />
+                        </label>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={toggleUploadRemoveWhite}
+                        data-testid="sig-upload-remove-bg"
+                        className={`inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                          uploadRemoveWhite ? 'border-orchid bg-tagiris text-lv' : 'border-line bg-surface text-ink2 hover:border-orchid hover:text-ink'
+                        }`}
+                      >
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        {uploadRemoveWhite ? 'Hapus Latar Putih: Aktif' : 'Hapus Latar Putih (Transparan)'}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={addCreatedSignature}
+                        data-testid="add-sig-btn"
+                        className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-iris px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-violet"
+                      >
+                        <Plus className="h-4 w-4" aria-hidden="true" /> Pasang ke Halaman {pageNo}
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="text-xs leading-relaxed text-ink2">
+                      Mendukung PNG transparan (termasuk hasil ekstraksi tab <b>PDF ke Word</b>) maupun foto TTD di kertas putih — latar putih otomatis dibersihkan dan gambar bisa diputar sesuai arah yang tepat.
+                    </p>
                   )}
                 </div>
+              )}
 
-                {uploadErr && (
-                  <div className="flex items-start gap-2 rounded-xl bg-errbg p-3 text-xs text-err ring-1 ring-err/30">
-                    <AlertCircle className="mt-0.5 h-4 w-4 flex-none" /> <span>{uploadErr}</span>
+              {/* Mode C: Ketik Tanda Tangan / Nama / Tanggal */}
+              {creatorTab === 'type' && (
+                <div className="space-y-3">
+                  <div>
+                    <label htmlFor="sig-typed-field" className="sr-only">Teks tanda tangan atau tanggal</label>
+                    <input
+                      id="sig-typed-field"
+                      type="text"
+                      value={typedText}
+                      onChange={(e) => setTypedText(e.target.value)}
+                      placeholder="Ketik nama atau tanggal, mis. Abu Bakar"
+                      data-testid="sig-typed-input"
+                      className="w-full rounded-xl border border-line bg-deep px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-orchid focus:outline-none focus:ring-2 focus:ring-iris/40"
+                    />
                   </div>
-                )}
 
-                {uploadPreview ? (
-                  <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-deep p-3">
-                    <div className="flex h-24 w-48 items-center justify-center rounded-lg border border-line p-2" style={checkerStyle}>
-                      <img src={uploadPreview.url} alt="Pratinjau tanda tangan" className="max-h-full max-w-full object-contain" />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {TYPED_STYLES.map((st) => (
+                        <button
+                          key={st.id}
+                          type="button"
+                          onClick={() => setTypedStyle(st.id)}
+                          className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${typedStyle === st.id ? 'bg-iris text-white' : 'bg-deep text-ink2 hover:text-ink'}`}
+                        >
+                          {st.label}
+                        </button>
+                      ))}
                     </div>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="truncate text-sm font-medium text-ink">{uploadFile?.name}</div>
-                      <div className="text-xs text-ink2">
-                        {uploadPreview.width} × {uploadPreview.height} px • {uploadRemoveWhite ? 'Latar transparan aktif' : 'Gambar asli'}
+                    <div className="flex items-center gap-1.5">
+                      {INK_COLORS.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          title={c.label}
+                          onClick={() => setInkColor(c.hex)}
+                          className={`h-6 w-6 cursor-pointer rounded-full border-2 transition ${inkColor === c.hex ? 'scale-110 border-orchid ring-2 ring-iris/40' : 'border-line'}`}
+                          style={{ backgroundColor: c.hex }}
+                          aria-label={`Warna ${c.label}`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {typedPreview && (
+                    <div className="space-y-3 rounded-xl border border-line bg-deep p-3">
+                      <div className="flex h-20 w-full items-center justify-center rounded-lg border border-line px-3" style={checkerStyle}>
+                        <img src={typedPreview.url} alt="Pratinjau tanda tangan ketikan" className="max-h-16 max-w-full object-contain" />
                       </div>
                       <button
                         type="button"
                         onClick={addCreatedSignature}
                         data-testid="add-sig-btn"
-                        className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-iris px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-violet"
+                        className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-iris px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-violet"
                       >
-                        <Plus className="h-4 w-4" /> Pasang ke Halaman {pageNo}
+                        <Plus className="h-4 w-4" aria-hidden="true" /> Pasang ke Halaman {pageNo}
                       </button>
                     </div>
-                  </div>
-                ) : (
-                  <p className="text-xs text-ink2">
-                    Tips: Anda bisa mengunggah file PNG transparan (termasuk hasil ekstraksi dari tab <b>PDF ke Word</b>) maupun foto tanda tangan di kertas putih — latar putihnya akan otomatis dibersihkan.
-                  </p>
-                )}
-              </div>
-            )}
+                  )}
+                </div>
+              )}
 
-            {/* Mode C: Ketik Tanda Tangan / Nama / Tanggal */}
-            {creatorTab === 'type' && (
-              <div className="mt-4 space-y-3">
-                <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-                  <input
-                    type="text"
-                    value={typedText}
-                    onChange={(e) => setTypedText(e.target.value)}
-                    placeholder="Ketik nama atau tanggal, mis. Didin Oktavianda"
-                    data-testid="sig-typed-input"
-                    className="w-full rounded-xl border border-line bg-deep px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-orchid focus:outline-none focus:ring-2 focus:ring-iris/40"
-                  />
-                  <div className="flex items-center gap-2">
-                    {INK_COLORS.map((c) => (
+              {/* Daftar TTD tersimpan dalam sesi */}
+              {signatures.length > 0 && (
+                <div className="border-t border-line/60 pt-3.5">
+                  <div className="text-xs font-medium text-ink2">Tersimpan (klik untuk pasang di hal. {pageNo}):</div>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {signatures.map((sig) => (
                       <button
-                        key={c.id}
+                        key={sig.id}
                         type="button"
-                        title={c.label}
-                        onClick={() => setInkColor(c.hex)}
-                        className={`h-7 w-7 rounded-full border-2 transition ${inkColor === c.hex ? 'scale-110 border-orchid ring-2 ring-iris/40' : 'border-line'}`}
-                        style={{ backgroundColor: c.hex }}
-                        aria-label={`Warna ${c.label}`}
-                      />
+                        onClick={() => placeSignatureOnPage(sig, pageNo)}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-deep p-1.5 pr-2.5 text-xs font-medium text-ink transition-colors hover:border-orchid hover:bg-raised"
+                      >
+                        <span className="flex h-8 w-12 items-center justify-center rounded-md border border-line/60 p-1" style={checkerStyle}>
+                          <img src={sig.url} alt={sig.label} className="max-h-full max-w-full object-contain" />
+                        </span>
+                        <span className="max-w-[7rem] truncate">{sig.label}</span>
+                        <Plus className="h-3.5 w-3.5 text-lv" aria-hidden="true" />
+                      </button>
                     ))}
                   </div>
                 </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {TYPED_STYLES.map((st) => (
-                    <button
-                      key={st.id}
-                      type="button"
-                      onClick={() => setTypedStyle(st.id)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${typedStyle === st.id ? 'bg-iris text-white' : 'bg-deep text-ink2 hover:text-ink'}`}
-                    >
-                      {st.label}
-                    </button>
-                  ))}
-                </div>
-
-                {typedPreview && (
-                  <div className="flex flex-col gap-3 rounded-xl border border-line bg-deep p-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex h-20 w-full flex-1 items-center justify-center rounded-lg border border-line px-4" style={checkerStyle}>
-                      <img src={typedPreview.url} alt="Pratinjau tanda tangan ketikan" className="max-h-16 max-w-full object-contain" />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={addCreatedSignature}
-                      data-testid="add-sig-btn"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-iris px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-violet sm:w-auto"
-                    >
-                      <Plus className="h-4 w-4" /> Pasang ke Halaman {pageNo}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Koleksi TTD tersimpan dalam sesi (untuk dipakai ulang di halaman lain) */}
-            {signatures.length > 0 && (
-              <div className="mt-4 border-t border-line/60 pt-3">
-                <div className="text-xs font-medium text-ink2">Tanda tangan siap pakai (klik untuk pasang lagi di halaman {pageNo}):</div>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {signatures.map((sig) => (
-                    <button
-                      key={sig.id}
-                      type="button"
-                      onClick={() => placeSignatureOnPage(sig, pageNo)}
-                      className="inline-flex items-center gap-2 rounded-xl border border-line bg-deep p-1.5 pr-3 text-xs font-medium text-ink transition hover:border-orchid hover:bg-raised"
-                    >
-                      <span className="flex h-8 w-14 items-center justify-center rounded-md border border-line/60 p-1" style={checkerStyle}>
-                        <img src={sig.url} alt={sig.label} className="max-h-full max-w-full object-contain" />
-                      </span>
-                      <span className="max-w-[9rem] truncate">{sig.label}</span>
-                      <Plus className="h-3.5 w-3.5 text-lv" />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Langkah 3: Atur Posisi & Ukuran pada Halaman PDF */}
-          <div className="fade-up rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-linemuted sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="font-semibold text-ink">2. Atur Posisi &amp; Ukuran di Halaman PDF</h3>
-              {pdfState.pages > 1 && (
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={pageNo <= 1}
-                    onClick={() => { setPageNo((p) => Math.max(1, p - 1)); setSelectedId(null) }}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-deep text-ink hover:border-orchid disabled:opacity-40"
-                    aria-label="Halaman sebelumnya"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <select
-                    value={pageNo}
-                    onChange={(e) => { setPageNo(Number(e.target.value)); setSelectedId(null) }}
-                    aria-label="Pilih halaman"
-                    className="rounded-lg border border-line bg-deep px-2.5 py-1 text-xs font-medium text-ink focus:border-orchid focus:outline-none"
-                  >
-                    {Array.from({ length: pdfState.pages }, (_, i) => {
-                      const n = i + 1
-                      const cnt = placements.filter((p) => p.pageNo === n).length
-                      return (
-                        <option key={n} value={n}>
-                          Hal. {n} / {pdfState.pages}{cnt ? ` (${cnt} TTD)` : ''}
-                        </option>
-                      )
-                    })}
-                  </select>
-                  <button
-                    type="button"
-                    disabled={pageNo >= pdfState.pages}
-                    onClick={() => { setPageNo((p) => Math.min(pdfState.pages, p + 1)); setSelectedId(null) }}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-deep text-ink hover:border-orchid disabled:opacity-40"
-                    aria-label="Halaman berikutnya"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
               )}
-            </div>
+            </aside>
 
-            {/* Bilah aksi cepat untuk TTD yang sedang dipilih */}
-            {selectedPlacement && (
-              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-orchid/60 bg-tagiris/30 px-3 py-2 text-xs">
-                <span className="font-medium text-ink">TTD terpilih:</span>
-                <label className="inline-flex items-center gap-1.5 text-ink2">
-                  Opasitas
-                  <input
-                    type="range"
-                    min="0.3"
-                    max="1"
-                    step="0.05"
-                    value={selectedPlacement.opacity ?? 1}
-                    onChange={(e) => updateOpacity(selectedPlacement.id, Number(e.target.value))}
-                    className="w-20 accent-iris"
-                  />
-                  <span className="w-8 text-right font-mono">{Math.round((selectedPlacement.opacity ?? 1) * 100)}%</span>
-                </label>
-                {pdfState.pages > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => duplicateToAllPages(selectedPlacement)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 font-medium text-ink hover:border-orchid"
-                  >
-                    <Copy className="h-3.5 w-3.5" /> Pasang di Semua Halaman
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => removePlacement(selectedPlacement.id)}
-                  className="ml-auto inline-flex items-center gap-1 rounded-lg bg-errbg px-2.5 py-1 font-medium text-err hover:bg-errbg/70"
-                >
-                  <Trash2 className="h-3.5 w-3.5" /> Hapus
-                </button>
-              </div>
-            )}
+            {/* KOLOM KANAN: Editor Halaman PDF & Simpan */}
+            <div className="min-w-0 space-y-5">
+              <div className="fade-up rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-linemuted sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-base font-semibold text-ink">2. Atur Posisi, Ukuran &amp; Rotasi</h2>
+                  {pdfState.pages > 1 && (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={pageNo <= 1}
+                        onClick={() => { setPageNo((p) => Math.max(1, p - 1)); setSelectedId(null) }}
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line bg-deep text-ink transition-colors hover:border-orchid disabled:cursor-not-allowed disabled:opacity-40"
+                        aria-label="Halaman sebelumnya"
+                      >
+                        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <select
+                        value={pageNo}
+                        onChange={(e) => { setPageNo(Number(e.target.value)); setSelectedId(null) }}
+                        aria-label="Pilih halaman"
+                        className="min-h-[36px] rounded-lg border border-line bg-deep px-2.5 py-1 text-xs font-medium text-ink focus:border-orchid focus:outline-none"
+                      >
+                        {Array.from({ length: pdfState.pages }, (_, i) => {
+                          const n = i + 1
+                          const cnt = placements.filter((p) => p.pageNo === n).length
+                          return (
+                            <option key={n} value={n}>
+                              Hal. {n} / {pdfState.pages}{cnt ? ` (${cnt} TTD)` : ''}
+                            </option>
+                          )
+                        })}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={pageNo >= pdfState.pages}
+                        onClick={() => { setPageNo((p) => Math.min(pdfState.pages, p + 1)); setSelectedId(null) }}
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line bg-deep text-ink transition-colors hover:border-orchid disabled:cursor-not-allowed disabled:opacity-40"
+                        aria-label="Halaman berikutnya"
+                      >
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                </div>
 
-            {/* Kanvas Halaman PDF + Overlay Interaktif */}
-            <div className="mt-4 flex justify-center overflow-hidden rounded-xl border border-line bg-deep/80 p-3 sm:p-5">
-              <div
-                ref={stageRef}
-                data-testid="pdf-sign-stage"
-                onPointerDown={() => setSelectedId(null)}
-                onPointerMove={onStagePointerMove}
-                onPointerUp={endInteraction}
-                onPointerCancel={endInteraction}
-                className="relative w-full max-w-[680px] select-none overflow-hidden rounded-md bg-white shadow-lg ring-1 ring-black/15"
-                style={{ aspectRatio: String(pageAspect) }}
-              >
-                <canvas ref={pageCanvasRef} className="block h-full w-full" />
-                {renderingPage && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-white/70 text-xs font-medium text-slate-700">
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Merender halaman…
-                  </div>
-                )}
-
-                {pagePlacements.map((pl) => {
-                  const sig = sigMap.get(pl.sigId)
-                  if (!sig) return null
-                  const active = pl.id === selectedId
-                  return (
-                    <div
-                      key={pl.id}
-                      data-testid={`sig-placement-${pl.id}`}
-                      onPointerDown={(e) => startInteraction(e, pl, 'move')}
-                      style={{
-                        left: `${pl.x * 100}%`,
-                        top: `${pl.y * 100}%`,
-                        width: `${pl.w * 100}%`,
-                        height: `${pl.h * 100}%`,
-                        opacity: pl.opacity ?? 1,
-                      }}
-                      className={`absolute cursor-move touch-none rounded transition-shadow ${
-                        active
-                          ? 'ring-2 ring-orchid bg-iris/10 shadow-md'
-                          : 'ring-1 ring-dashed ring-iris/60 hover:ring-orchid'
-                      }`}
-                    >
-                      <img src={sig.url} alt={sig.label} draggable={false} className="pointer-events-none h-full w-full object-contain" />
-                      {active && (
-                        <>
-                          <button
-                            type="button"
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => { e.stopPropagation(); removePlacement(pl.id) }}
-                            aria-label="Hapus tanda tangan ini"
-                            className="absolute -right-2.5 -top-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-warmmid text-white shadow hover:scale-105"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                          <div
-                            data-testid={`sig-resize-${pl.id}`}
-                            onPointerDown={(e) => startInteraction(e, pl, 'resize')}
-                            title="Tarik untuk ubah ukuran"
-                            className="absolute -bottom-2.5 -right-2.5 flex h-6 w-6 cursor-nwse-resize items-center justify-center rounded-full border-2 border-white bg-iris text-white shadow"
-                          >
-                            <span className="h-2 w-2 rounded-full bg-white" />
-                          </div>
-                        </>
+                {/* Bilah kontrol TTD yang sedang dipilih (Rotasi + Opasitas + Duplikat + Hapus) */}
+                {selectedPlacement && (
+                  <div className="mt-3 space-y-2.5 rounded-xl border border-orchid/60 bg-tagiris/30 p-3 text-xs">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-ink">Putar:</span>
+                      <button
+                        type="button"
+                        data-testid="placed-rot-ccw"
+                        onClick={() => updatePlacement(selectedPlacement.id, { rotation: normalizeAngle((selectedPlacement.rotation || 0) - 90) })}
+                        className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 font-medium text-ink transition-colors hover:border-orchid"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> -90°
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="placed-rot-cw"
+                        onClick={() => updatePlacement(selectedPlacement.id, { rotation: normalizeAngle((selectedPlacement.rotation || 0) + 90) })}
+                        className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 font-medium text-ink transition-colors hover:border-orchid"
+                      >
+                        <RotateCw className="h-3.5 w-3.5" aria-hidden="true" /> +90°
+                      </button>
+                      <label className="inline-flex flex-1 items-center gap-2 text-ink2 min-w-[140px]">
+                        <span className="sr-only">Sudut rotasi tanda tangan</span>
+                        <input
+                          type="range"
+                          min="-180"
+                          max="180"
+                          step="1"
+                          value={selectedPlacement.rotation || 0}
+                          data-testid="placed-rot-slider"
+                          onChange={(e) => updatePlacement(selectedPlacement.id, { rotation: normalizeAngle(Number(e.target.value)) })}
+                          className="w-full accent-iris"
+                        />
+                        <span data-testid="placed-rot-value" className="w-10 text-right font-mono font-medium text-ink">
+                          {selectedPlacement.rotation || 0}°
+                        </span>
+                      </label>
+                      {(selectedPlacement.rotation || 0) !== 0 && (
+                        <button
+                          type="button"
+                          onClick={() => updatePlacement(selectedPlacement.id, { rotation: 0 })}
+                          className="cursor-pointer rounded-lg border border-line bg-surface px-2 py-1 text-[11px] font-medium text-ink2 hover:border-orchid hover:text-ink"
+                        >
+                          0°
+                        </button>
                       )}
                     </div>
-                  )
-                })}
-              </div>
-            </div>
 
-            <p className="mt-3 flex items-start gap-1.5 text-xs text-ink2">
-              <Info className="mt-0.5 h-3.5 w-3.5 flex-none" />
-              <span>
-                Geser tanda tangan ke posisi yang tepat, lalu tarik titik sudut kanan bawah untuk memperbesar/memperkecil. Teks dan kualitas halaman PDF asli tetap tajam &amp; bisa diseleksi.
-              </span>
-            </p>
-
-            {/* Tombol Simpan PDF */}
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={busy || !placements.length}
-                data-testid="sign-save"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-iris px-6 py-3.5 font-medium text-white shadow-sm transition hover:bg-violet active:scale-[.98] disabled:opacity-50 sm:w-auto"
-              >
-                {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : result ? <RefreshCw className="h-5 w-5" /> : <Check className="h-5 w-5" />}
-                {busy ? 'Menyimpan PDF…' : result ? 'Simpan Ulang PDF Bertanda Tangan' : 'Simpan PDF Bertanda Tangan'}
-              </button>
-              {!placements.length && (
-                <span className="text-xs text-muted">Pasang minimal 1 tanda tangan di atas untuk mengaktifkan tombol simpan.</span>
-              )}
-            </div>
-
-            {busy && progress && (
-              <div className="fade-up mt-4" role="status" aria-live="polite">
-                <div className="flex items-center justify-between text-xs text-ink2">
-                  <span>{progress.label}</span>
-                  <span>{pct}%</span>
-                </div>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-deep">
-                  <div className="h-full rounded-full bg-grad transition-all duration-300" style={{ width: `${Math.max(4, pct)}%` }} />
-                </div>
-              </div>
-            )}
-
-            {runErr && (
-              <div role="alert" data-testid="sign-error" className="fade-up mt-4 flex items-start gap-2 rounded-xl bg-errbg p-4 text-sm text-err ring-1 ring-err/30">
-                <AlertCircle className="mt-0.5 h-4 w-4 flex-none" /> <span>{runErr}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Langkah 4: Hasil & Unduh */}
-          {result && (
-            <div className="fade-up rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-linemuted sm:p-6" data-testid="sign-result">
-              <div className="flex gap-4">
-                {result.thumb && (
-                  <div className="h-28 w-20 flex-none overflow-hidden rounded-lg bg-deep ring-1 ring-linemuted sm:h-36 sm:w-28">
-                    <img src={result.thumb} alt="Pratinjau PDF bertanda tangan" className="h-full w-full object-contain object-top" />
+                    <div className="flex flex-wrap items-center gap-2 border-t border-line/50 pt-2">
+                      <label className="inline-flex items-center gap-1.5 text-ink2">
+                        Opasitas
+                        <input
+                          type="range"
+                          min="0.3"
+                          max="1"
+                          step="0.05"
+                          value={selectedPlacement.opacity ?? 1}
+                          onChange={(e) => updatePlacement(selectedPlacement.id, { opacity: Number(e.target.value) })}
+                          className="w-20 accent-iris"
+                        />
+                        <span className="w-8 text-right font-mono">{Math.round((selectedPlacement.opacity ?? 1) * 100)}%</span>
+                      </label>
+                      {pdfState.pages > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => duplicateToAllPages(selectedPlacement)}
+                          className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 font-medium text-ink transition-colors hover:border-orchid"
+                        >
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" /> Semua Halaman
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => removePlacement(selectedPlacement.id)}
+                        className="ml-auto inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-lg bg-errbg px-2.5 py-1 font-medium text-err transition-colors hover:bg-errbg/70"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Hapus
+                      </button>
+                    </div>
                   </div>
                 )}
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-semibold text-ink">PDF bertanda tangan siap diunduh!</h3>
-                  <span className="mt-1.5 inline-flex flex-wrap items-center gap-1 rounded-full bg-okbg px-2.5 py-1 text-xs font-semibold text-ok" data-testid="sign-badge">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    {result.filename} • {formatBytes(result.blob.size)}
-                  </span>
-                  <p className="mt-2 text-sm text-ink2" data-testid="sign-summary">
-                    {result.signedCount} tanda tangan diterapkan pada halaman {result.signedPages.join(', ')} (dari {result.pages} halaman)
-                  </p>
-                  <p className="mt-1 text-xs text-ink2">Teks asli PDF tetap utuh dan dapat diseleksi.</p>
+
+                {/* Kanvas Halaman PDF + Overlay Interaktif */}
+                <div className="mt-4 flex justify-center overflow-hidden rounded-xl border border-line bg-deep/80 p-3 sm:p-5">
+                  <div
+                    ref={stageRef}
+                    data-testid="pdf-sign-stage"
+                    onPointerDown={() => setSelectedId(null)}
+                    onPointerMove={onStagePointerMove}
+                    onPointerUp={endInteraction}
+                    onPointerCancel={endInteraction}
+                    className="relative w-full max-w-[600px] select-none overflow-hidden rounded-md bg-white shadow-lg ring-1 ring-black/15"
+                    style={{ aspectRatio: String(pageAspect) }}
+                  >
+                    <canvas ref={pageCanvasRef} className="block h-full w-full" />
+                    {renderingPage && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-white/75 text-xs font-medium text-slate-700">
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> Merender halaman…
+                      </div>
+                    )}
+
+                    {pagePlacements.map((pl) => {
+                      const sig = sigMap.get(pl.sigId)
+                      if (!sig) return null
+                      const active = pl.id === selectedId
+                      return (
+                        <div
+                          key={pl.id}
+                          data-testid={`sig-placement-${pl.id}`}
+                          onPointerDown={(e) => startInteraction(e, pl, 'move')}
+                          style={{
+                            left: `${pl.x * 100}%`,
+                            top: `${pl.y * 100}%`,
+                            width: `${pl.w * 100}%`,
+                            height: `${pl.h * 100}%`,
+                            transform: `rotate(${pl.rotation || 0}deg)`,
+                            transformOrigin: 'center center',
+                            opacity: pl.opacity ?? 1,
+                          }}
+                          className={`absolute cursor-move touch-none rounded transition-shadow ${
+                            active
+                              ? 'bg-iris/10 ring-2 ring-orchid shadow-md'
+                              : 'ring-1 ring-dashed ring-iris/60 hover:ring-orchid'
+                          }`}
+                        >
+                          <img src={sig.url} alt={sig.label} draggable={false} className="pointer-events-none h-full w-full object-contain" />
+                          {active && (
+                            <>
+                              {/* Pegangan Rotasi di atas tengah */}
+                              <div className="pointer-events-none absolute -top-5 left-1/2 h-5 w-px -translate-x-1/2 bg-orchid" />
+                              <button
+                                type="button"
+                                data-testid={`sig-rotate-${pl.id}`}
+                                onPointerDown={(e) => startInteraction(e, pl, 'rotate')}
+                                title="Tarik untuk memutar tanda tangan"
+                                aria-label="Putar tanda tangan"
+                                className="absolute -top-9 left-1/2 flex h-7 w-7 -translate-x-1/2 cursor-grab items-center justify-center rounded-full border-2 border-white bg-iris text-white shadow active:cursor-grabbing"
+                              >
+                                <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+
+                              {/* Tombol Hapus */}
+                              <button
+                                type="button"
+                                onPointerDown={(e) => e.stopPropagation()}
+                                onClick={(e) => { e.stopPropagation(); removePlacement(pl.id) }}
+                                aria-label="Hapus tanda tangan ini"
+                                className="absolute -right-2.5 -top-2.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-warmmid text-white shadow"
+                              >
+                                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+
+                              {/* Pegangan Ubah Ukuran proporsional */}
+                              <div
+                                data-testid={`sig-resize-${pl.id}`}
+                                onPointerDown={(e) => startInteraction(e, pl, 'resize')}
+                                title="Tarik untuk ubah ukuran"
+                                className="absolute -bottom-2.5 -right-2.5 flex h-6 w-6 cursor-nwse-resize items-center justify-center rounded-full border-2 border-white bg-iris text-white shadow"
+                              >
+                                <span className="h-2 w-2 rounded-full bg-white" />
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
                 </div>
+
+                <p className="mt-3 flex items-start gap-1.5 text-xs text-ink2">
+                  <Info className="mt-0.5 h-3.5 w-3.5 flex-none" aria-hidden="true" />
+                  <span>
+                    Geser tanda tangan untuk memindahkan, tarik titik kanan bawah untuk mengubah ukuran, atau tarik tombol putar di atas untuk memutar sudut.
+                  </span>
+                </p>
+
+                {/* Tombol Simpan PDF */}
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={busy || !placements.length}
+                    data-testid="sign-save"
+                    className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-iris px-6 py-3 font-medium text-white shadow-sm transition-colors hover:bg-violet disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                  >
+                    {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : result ? <RefreshCw className="h-5 w-5" aria-hidden="true" /> : <Check className="h-5 w-5" aria-hidden="true" />}
+                    {busy ? 'Menyimpan PDF…' : result ? 'Simpan Ulang PDF Bertanda Tangan' : 'Simpan PDF Bertanda Tangan'}
+                  </button>
+                  {!placements.length && (
+                    <span className="text-xs text-muted">Pasang minimal 1 tanda tangan di panel kiri.</span>
+                  )}
+                </div>
+
+                {busy && progress && (
+                  <div className="fade-up mt-4" role="status" aria-live="polite">
+                    <div className="flex items-center justify-between text-xs text-ink2">
+                      <span>{progress.label}</span>
+                      <span>{pct}%</span>
+                    </div>
+                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-deep">
+                      <div className="h-full rounded-full bg-grad transition-all duration-300" style={{ width: `${Math.max(4, pct)}%` }} />
+                    </div>
+                  </div>
+                )}
+
+                {runErr && (
+                  <div role="alert" data-testid="sign-error" className="fade-up mt-4 flex items-start gap-2 rounded-xl bg-errbg p-4 text-sm text-err ring-1 ring-err/30">
+                    <AlertCircle className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" /> <span>{runErr}</span>
+                  </div>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() => download(result.blob, result.filename)}
-                data-testid="sign-download"
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-iris px-6 py-3.5 font-medium text-white transition hover:bg-violet active:scale-[.98] sm:w-auto"
-              >
-                <Download className="h-5 w-5" /> Unduh PDF ({result.filename})
-              </button>
+
+              {/* Hasil & Unduh */}
+              {result && (
+                <div className="fade-up rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-linemuted sm:p-6" data-testid="sign-result">
+                  <div className="flex gap-4">
+                    {result.thumb && (
+                      <div className="h-28 w-20 flex-none overflow-hidden rounded-lg bg-deep ring-1 ring-linemuted sm:h-36 sm:w-28">
+                        <img src={result.thumb} alt="Pratinjau PDF bertanda tangan" className="h-full w-full object-contain object-top" />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold text-ink">PDF bertanda tangan siap diunduh!</h3>
+                      <span className="mt-1.5 inline-flex flex-wrap items-center gap-1 rounded-full bg-okbg px-2.5 py-1 text-xs font-semibold text-ok" data-testid="sign-badge">
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        {result.filename} • {formatBytes(result.blob.size)}
+                      </span>
+                      <p className="mt-2 text-sm text-ink2" data-testid="sign-summary">
+                        {result.signedCount} tanda tangan diterapkan pada halaman {result.signedPages.join(', ')} (dari {result.pages} halaman)
+                      </p>
+                      <p className="mt-1 text-xs text-ink2">Teks asli PDF tetap utuh dan dapat diseleksi.</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => download(result.blob, result.filename)}
+                    data-testid="sign-download"
+                    className="mt-5 inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-iris px-6 py-3 font-medium text-white transition-colors hover:bg-violet sm:w-auto"
+                  >
+                    <Download className="h-5 w-5" aria-hidden="true" /> Unduh PDF ({result.filename})
+                  </button>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </>
       )}
 
       <p className="pb-6 pt-2 text-center text-xs text-muted">
-        <PenTool className="mr-1 inline h-3.5 w-3.5" />
+        <PenTool className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />
         Pembubuhan tanda tangan diproses 100% di browser — file PDF dan tanda tangan Anda tidak pernah diunggah ke server.
       </p>
     </div>

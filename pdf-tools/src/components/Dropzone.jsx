@@ -25,7 +25,7 @@ export default function Dropzone({
       onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
       onDragLeave={() => setDrag(false)}
       onDrop={(e) => { e.preventDefault(); setDrag(false); handle(e.dataTransfer.files) }}
-      className={`rounded-2xl border-2 border-dashed bg-surface shadow-sm transition-all duration-200 text-center
+      className={`rounded-2xl border-2 border-dashed bg-surface shadow-sm transition-[border-color,transform] duration-200 text-center
         ${compact ? 'p-6' : 'p-8 sm:p-12'}
         ${drag ? 'border-orchid bg-tagiris/40 scale-[1.01]' : 'border-line hover:border-orchid'}`}
     >

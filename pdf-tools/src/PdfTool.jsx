@@ -99,7 +99,7 @@ export default function PdfTool({ incoming }) {
   const saved = result && doc ? Math.round((1 - result.blob.size / doc.file.size) * 100) : 0
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:py-8">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       {/* Langkah 1: Unggah */}
       {!doc ? (
         <div className="space-y-3">

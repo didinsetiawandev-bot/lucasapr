@@ -228,9 +228,9 @@ export default function PagesTool() {
   const planInfo = plan && !plan.error ? `${plan.groups.length} file • ${plan.groups.reduce((a, g) => a + g.length, 0)} halaman` : null
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:py-8">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       {!doc ? (
-        <div className="mx-auto max-w-4xl space-y-3">
+        <div className="space-y-3">
           <Dropzone
             onFiles={onFiles} multiple={false} accept=".pdf,application/pdf" badges={['PDF']}
             buttonLabel="Pilih File PDF" title="Tarik & lepas file PDF ke sini"
@@ -420,7 +420,7 @@ export default function PagesTool() {
           </section>
 
           {result && (
-            <section className="fade-up mx-auto max-w-4xl rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-linemuted sm:p-6" data-testid="pages-result">
+            <section className="fade-up rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-linemuted sm:p-6" data-testid="pages-result">
               <h3 className="font-semibold text-ink">Selesai!</h3>
               <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-okbg px-2.5 py-1 text-xs font-semibold text-ok" data-testid="pages-badge">
                 <CheckCircle2 className="h-3.5 w-3.5" />

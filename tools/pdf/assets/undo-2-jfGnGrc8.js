@@ -1,1 +1,0 @@
-import{c as e}from"./index-BfchllgQ.js";const o={name:"check",size:24,node:[["path",{d:"M20 6 9 17l-5-5",key:"1gmf2c"}]]};o.node;const c=e(o),n={name:"undo-2",size:24,node:[["path",{d:"M9 14 4 9l5-5",key:"102s5s"}],["path",{d:"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11",key:"1hiwst"}]]};n.node;const t=e(n);export{c as C,t as U};

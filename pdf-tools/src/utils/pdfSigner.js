@@ -8,6 +8,68 @@ export const signedOutputName = (name) => {
   return `${base}_bertandatangan.pdf`
 }
 
+/** Normalisasi sudut derajat ke rentang (-180, 180]. */
+export function normalizeAngle(deg) {
+  let a = ((Number(deg) || 0) % 360 + 360) % 360
+  if (a > 180) a -= 360
+  return Math.round(a)
+}
+
+/** Putar sebuah canvas sebesar angleDeg (searah jarum jam, sama seperti CSS rotate). */
+function rotateCanvas(srcCanvas, angleDeg) {
+  const norm = normalizeAngle(angleDeg)
+  if (norm === 0) return srcCanvas
+
+  const rad = (norm * Math.PI) / 180
+  const cos = Math.abs(Math.cos(rad))
+  const sin = Math.abs(Math.sin(rad))
+  const sw = srcCanvas.width
+  const sh = srcCanvas.height
+  const ow = Math.max(2, Math.ceil(sw * cos + sh * sin))
+  const oh = Math.max(2, Math.ceil(sw * sin + sh * cos))
+
+  const out = document.createElement('canvas')
+  out.width = ow
+  out.height = oh
+  const ctx = out.getContext('2d', { willReadFrequently: true })
+  ctx.translate(ow / 2, oh / 2)
+  ctx.rotate(rad)
+  ctx.drawImage(srcCanvas, -sw / 2, -sh / 2)
+  return out
+}
+
+/** Putar PNG bytes sebesar angleDeg (searah jarum jam) untuk ditanam presisi ke PDF. */
+async function rotatePngBytes(pngBytes, angleDeg) {
+  const norm = normalizeAngle(angleDeg)
+  if (norm === 0) return pngBytes
+
+  const blob = new Blob([pngBytes], { type: 'image/png' })
+  const url = URL.createObjectURL(blob)
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image()
+      el.onload = () => resolve(el)
+      el.onerror = () => reject(new FriendlyError('Gagal memutar gambar tanda tangan.'))
+      el.src = url
+    })
+    const sw = img.naturalWidth || img.width
+    const sh = img.naturalHeight || img.height
+    const src = document.createElement('canvas')
+    src.width = sw
+    src.height = sh
+    src.getContext('2d').drawImage(img, 0, 0)
+
+    const rotated = rotateCanvas(src, norm)
+    src.width = src.height = 0
+    const outBlob = await new Promise((resolve) => rotated.toBlob(resolve, 'image/png'))
+    rotated.width = rotated.height = 0
+    if (!outBlob) throw new FriendlyError('Gagal menyimpan hasil rotasi tanda tangan.')
+    return new Uint8Array(await outBlob.arrayBuffer())
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
 /** Potong ruang transparan berlebih di sekeliling gambar/goresan TTD agar kotak pas dengan tinta. */
 export async function cropCanvasToPng(srcCanvas, pad = 10) {
   const w = srcCanvas.width
@@ -97,8 +159,8 @@ function detectWhiteBg(ctx, w, h) {
   return borderTotal > 0 && borderWhite / borderTotal >= 0.65
 }
 
-/** Muat gambar tanda tangan unggahan pengguna (PNG/JPG/WebP) dengan opsi hapus latar putih. */
-export async function prepareUploadedSignature(file, { removeWhite = null } = {}) {
+/** Muat gambar tanda tangan unggahan pengguna (PNG/JPG/WebP) dengan opsi hapus latar putih & rotasi sudut. */
+export async function prepareUploadedSignature(file, { removeWhite = null, angle = 0 } = {}) {
   const url = URL.createObjectURL(file)
   try {
     const img = await new Promise((resolve, reject) => {
@@ -122,11 +184,15 @@ export async function prepareUploadedSignature(file, { removeWhite = null } = {}
     const shouldStrip = removeWhite === null ? hasWhiteBg : removeWhite
     if (shouldStrip) stripWhiteInPlace(ctx, w, h)
 
-    const cropped = await cropCanvasToPng(c, 8)
-    c.width = c.height = 0
+    const normAngle = normalizeAngle(angle)
+    const workCanvas = normAngle !== 0 ? rotateCanvas(c, normAngle) : c
+    if (workCanvas !== c) c.width = c.height = 0
+
+    const cropped = await cropCanvasToPng(workCanvas, 8)
+    workCanvas.width = workCanvas.height = 0
     if (!cropped) throw new FriendlyError('Gambar tampak kosong setelah diproses. Coba matikan opsi hapus latar putih atau pilih gambar lain.')
 
-    return { ...cropped, hasWhiteBg, removedWhite: shouldStrip }
+    return { ...cropped, hasWhiteBg, removedWhite: shouldStrip, angle: normAngle }
   } finally {
     URL.revokeObjectURL(url)
   }
@@ -203,9 +269,9 @@ function mapNormalizedBoxToPdf(crop, rot, nx, ny, nw, nh) {
 }
 
 /**
- * Terapkan seluruh tanda tangan yang dipasang pengguna ke file PDF asli (tanpa merusak teks/vektor).
+ * Terapkan seluruh tanda tangan (termasuk rotasi sudut bebas) ke file PDF asli tanpa merusak teks/vektor.
  * @param {File} file
- * @param {Array<{ pageNo: number, x: number, y: number, w: number, h: number, opacity?: number, sigId: string, bytes: Uint8Array }>} placements
+ * @param {Array<{ pageNo: number, x: number, y: number, w: number, h: number, rotation?: number, opacity?: number, sigId: string, bytes: Uint8Array }>} placements
  * @param {(p: { done: number, total: number, label: string }) => void} onProgress
  */
 export async function signPdf(file, placements, onProgress = () => {}) {
@@ -218,8 +284,8 @@ export async function signPdf(file, placements, onProgress = () => {}) {
     const out = await PDFDocument.load(srcBytes)
     const totalPages = out.getPageCount()
 
-    // Embed setiap aset PNG tanda tangan sekali saja agar ukuran PDF tetap ringan
-    const embeddedBySig = new Map()
+    // Embed setiap variasi (aset + sudut rotasi) sekali saja agar ukuran PDF tetap ringan
+    const embeddedByKey = new Map()
     const signedPageSet = new Set()
 
     for (let i = 0; i < placements.length; i++) {
@@ -230,16 +296,40 @@ export async function signPdf(file, placements, onProgress = () => {}) {
       const pageIdx = p.pageNo - 1
       if (pageIdx < 0 || pageIdx >= totalPages) continue
 
-      let pdfImg = embeddedBySig.get(p.sigId)
+      const sigAngle = normalizeAngle(p.rotation || 0)
+      const cacheKey = `${p.sigId}@${sigAngle}`
+      let pdfImg = embeddedByKey.get(cacheKey)
       if (!pdfImg) {
-        pdfImg = await out.embedPng(p.bytes)
-        embeddedBySig.set(p.sigId, pdfImg)
+        const finalPng = sigAngle !== 0 ? await rotatePngBytes(p.bytes, sigAngle) : p.bytes
+        pdfImg = await out.embedPng(finalPng)
+        embeddedByKey.set(cacheKey, pdfImg)
       }
 
       const page = out.getPage(pageIdx)
       const rot = ((page.getRotation().angle % 360) + 360) % 360
       const crop = page.getCropBox()
-      const box = mapNormalizedBoxToPdf(crop, rot, p.x, p.y, p.w, p.h)
+
+      // Jika TTD diputar, hitung kotak pembatas hasil rotasi berpusat pada titik tengah (cx, cy) yang sama
+      let nx = p.x, ny = p.y, nw = p.w, nh = p.h
+      if (sigAngle !== 0) {
+        const visPageW = rot === 90 || rot === 270 ? crop.height : crop.width
+        const visPageH = rot === 90 || rot === 270 ? crop.width : crop.height
+        const visW = p.w * visPageW
+        const visH = p.h * visPageH
+        const rad = (sigAngle * Math.PI) / 180
+        const cos = Math.abs(Math.cos(rad))
+        const sin = Math.abs(Math.sin(rad))
+        const rotVisW = visW * cos + visH * sin
+        const rotVisH = visW * sin + visH * cos
+        const cxNorm = p.x + p.w / 2
+        const cyNorm = p.y + p.h / 2
+        nw = rotVisW / visPageW
+        nh = rotVisH / visPageH
+        nx = cxNorm - nw / 2
+        ny = cyNorm - nh / 2
+      }
+
+      const box = mapNormalizedBoxToPdf(crop, rot, nx, ny, nw, nh)
 
       page.drawImage(pdfImg, {
         ...box,
