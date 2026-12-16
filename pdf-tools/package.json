@@ -9,6 +9,7 @@
         "preview": "vite preview"
     },
     "dependencies": {
+        "docx": "^8.5.0",
         "heic2any": "^0.0.4",
         "jszip": "^3.10.2",
         "lucide-react": "^1.91.0",

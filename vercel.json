@@ -4,7 +4,10 @@
     { "source": "/pdf-tools", "destination": "/tools/pdf/index.html" },
     { "source": "/tools/image", "destination": "/tools/pdf/index.html" },
     { "source": "/tools/image/", "destination": "/tools/pdf/index.html" },
-    { "source": "/image-tools", "destination": "/tools/pdf/index.html" }
+    { "source": "/image-tools", "destination": "/tools/pdf/index.html" },
+    { "source": "/tools/pdf-to-word", "destination": "/tools/pdf/index.html" },
+    { "source": "/tools/pdf-to-word/", "destination": "/tools/pdf/index.html" },
+    { "source": "/pdf-to-word", "destination": "/tools/pdf/index.html" }
   ],
   "headers": [
     {
