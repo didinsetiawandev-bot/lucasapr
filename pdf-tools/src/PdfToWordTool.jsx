@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import JSZip from 'jszip'
 import {
   AlertCircle,
   AlignLeft,
@@ -10,28 +11,30 @@ import {
   Image as ImageIcon,
   Info,
   Loader2,
+  Package,
   Play,
   RefreshCw,
+  Sparkles,
   X,
 } from 'lucide-react'
 import Dropzone from './components/Dropzone'
 import { formatBytes } from './utils/format'
 import { inspectPdf, isPdfFile, parseRanges } from './utils/pdfTools'
-import { convertPdfToWord } from './utils/pdfToWord'
+import { convertPdfToWord, imageExtractName, removeWhiteBackground } from './utils/pdfToWord'
 
 const MODES = [
   {
     id: 'text',
     icon: AlignLeft,
-    title: 'Teks Dapat Diedit',
+    title: 'Teks + Gambar Dapat Diedit',
     badge: 'Rekomendasi',
-    desc: 'Ekstrak paragraf, judul, gaya tebal/miring, dan tabel agar bisa langsung diedit di Microsoft Word atau Google Docs.',
+    desc: 'Ekstrak teks, judul, tabel, serta gambar & tanda tangan (TTD/logo) ke dalam Word agar bisa diedit dan diambil ulang.',
   },
   {
     id: 'layout',
     icon: ImageIcon,
     title: 'Pertahankan Tata Letak',
-    desc: 'Setiap halaman dirender presisi sebagai gambar di dalam Word. Cocok untuk dokumen scan, sertifikat, atau desain kompleks.',
+    desc: 'Render tiap halaman presisi sebagai gambar di dalam Word. Gambar/TTD tertanam di PDF tetap ikut diekstrak agar bisa diunduh.',
   },
 ]
 
@@ -54,25 +57,51 @@ function download(blob, name) {
 const inputCls =
   'w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm focus:border-orchid focus:outline-none focus:ring-2 focus:ring-iris/40'
 
+// Pola kotak-kotak terang agar goresan tanda tangan hitam tetap jelas di mode terang maupun gelap
+const checkerStyle = {
+  backgroundColor: '#f5f2fa',
+  backgroundImage:
+    'linear-gradient(45deg, #e2d9ed 25%, transparent 25%), linear-gradient(-45deg, #e2d9ed 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e2d9ed 75%), linear-gradient(-45deg, transparent 75%, #e2d9ed 75%)',
+  backgroundSize: '14px 14px',
+  backgroundPosition: '0 0, 0 7px, 7px -7px, -7px 0',
+}
+
 export default function PdfToWordTool() {
   const [doc, setDoc] = useState(null) // { file, pages, thumb }
   const [checking, setChecking] = useState(false)
   const [loadErr, setLoadErr] = useState('')
   const [mode, setMode] = useState('text')
+  const [includeImages, setIncludeImages] = useState(true)
   const [fallbackScanned, setFallbackScanned] = useState(true)
   const [quality, setQuality] = useState('standard')
-  const [rangeScope, setRangeScope] = useState('all') // 'all' | 'custom'
+  const [rangeScope, setRangeScope] = useState('all')
   const [rangeText, setRangeText] = useState('')
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState(null)
   const [result, setResult] = useState(null)
   const [runErr, setRunErr] = useState('')
   const [showPreview, setShowPreview] = useState(false)
+  // State per-gambar hasil ekstraksi (url asli, url transparan setelah hapus latar putih, toggle aktif)
+  const [imgGallery, setImgGallery] = useState([])
+  const [zippingImgs, setZippingImgs] = useState(false)
   const runId = useRef(0)
+
+  // Bebaskan object URL saat galeri berganti / komponen dilepas
+  useEffect(() => {
+    return () => {
+      imgGallery.forEach((it) => {
+        if (it.origUrl) URL.revokeObjectURL(it.origUrl)
+        if (it.cleanUrl) URL.revokeObjectURL(it.cleanUrl)
+      })
+    }
+  }, [imgGallery])
+
+  const clearGallery = () => setImgGallery([])
 
   const onFiles = async (files) => {
     const file = files[0]
     setResult(null)
+    clearGallery()
     setRunErr('')
     setLoadErr('')
     setDoc(null)
@@ -116,15 +145,28 @@ export default function PdfToWordTool() {
     setBusy(true)
     setRunErr('')
     setResult(null)
+    clearGallery()
     setShowPreview(false)
     setProgress({ done: 0, total: 1, label: 'Memulai konversi…' })
     try {
       const r = await convertPdfToWord(
         doc.file,
-        { mode, fallbackScanned, quality, pageNumbers },
+        { mode, includeImages, fallbackScanned, quality, pageNumbers },
         (p) => runId.current === id && setProgress(p),
       )
-      if (runId.current === id) setResult(r)
+      if (runId.current === id) {
+        setResult(r)
+        setImgGallery(
+          (r.extractedImages || []).map((im) => ({
+            ...im,
+            origUrl: URL.createObjectURL(im.blob),
+            cleanBlob: null,
+            cleanUrl: null,
+            useClean: false,
+            cleaning: false,
+          })),
+        )
+      }
     } catch (e) {
       setRunErr(e.message || 'Gagal mengonversi PDF ke Word.')
     } finally {
@@ -133,9 +175,51 @@ export default function PdfToWordTool() {
     }
   }
 
+  const toggleRemoveBg = async (id) => {
+    const item = imgGallery.find((x) => x.id === id)
+    if (!item || item.cleaning) return
+    if (item.useClean) {
+      setImgGallery((list) => list.map((x) => (x.id === id ? { ...x, useClean: false } : x)))
+      return
+    }
+    if (item.cleanBlob) {
+      setImgGallery((list) => list.map((x) => (x.id === id ? { ...x, useClean: true } : x)))
+      return
+    }
+    setImgGallery((list) => list.map((x) => (x.id === id ? { ...x, cleaning: true } : x)))
+    try {
+      const cleanBlob = await removeWhiteBackground(item.blob)
+      const cleanUrl = URL.createObjectURL(cleanBlob)
+      setImgGallery((list) =>
+        list.map((x) => (x.id === id ? { ...x, cleanBlob, cleanUrl, useClean: true, cleaning: false } : x)),
+      )
+    } catch {
+      setImgGallery((list) => list.map((x) => (x.id === id ? { ...x, cleaning: false } : x)))
+    }
+  }
+
+  const downloadAllImagesZip = async () => {
+    if (!doc || !imgGallery.length || zippingImgs) return
+    setZippingImgs(true)
+    try {
+      const zip = new JSZip()
+      for (const it of imgGallery) {
+        const blob = it.useClean && it.cleanBlob ? it.cleanBlob : it.blob
+        const name = imageExtractName(doc.file.name, it.pageNo, it.indexInPage, it.useClean && !!it.cleanBlob)
+        zip.file(name, blob)
+      }
+      const out = await zip.generateAsync({ type: 'blob' })
+      const base = doc.file.name.replace(/\.pdf$/i, '')
+      download(out, `${base}_gambar.zip`)
+    } finally {
+      setZippingImgs(false)
+    }
+  }
+
   const reset = () => {
     setDoc(null)
     setResult(null)
+    clearGallery()
     setRunErr('')
     setLoadErr('')
     setRangeScope('all')
@@ -154,10 +238,10 @@ export default function PdfToWordTool() {
             onFiles={onFiles}
             multiple={false}
             accept=".pdf,application/pdf"
-            badges={['PDF → DOCX']}
+            badges={['PDF → DOCX', 'Ekstrak TTD & Gambar PNG']}
             buttonLabel="Pilih File PDF"
             title="Tarik & lepas PDF untuk dikonversi ke Word"
-            subtitle="atau pilih dari perangkat Anda — hasil berformat .docx (Microsoft Word / Google Docs)"
+            subtitle="atau pilih dari perangkat Anda — teks, tabel, dan gambar/tanda tangan ikut terekstrak"
           />
           {checking && (
             <div className="flex items-center gap-2 rounded-xl bg-surface p-4 text-sm text-ink2 shadow-sm ring-1 ring-linemuted">
@@ -194,7 +278,7 @@ export default function PdfToWordTool() {
             {MODES.map(({ id, icon: Icon, title, badge, desc }) => (
               <button
                 key={id}
-                onClick={() => { setMode(id); setResult(null); setRunErr('') }}
+                onClick={() => { setMode(id); setResult(null); clearGallery(); setRunErr('') }}
                 data-testid={`word-mode-${id}`}
                 className={`rounded-xl border-2 p-4 text-left transition ${mode === id ? 'border-orchid bg-tagiris/30' : 'border-line hover:border-orchid'}`}
               >
@@ -210,7 +294,19 @@ export default function PdfToWordTool() {
 
           {/* Opsi khusus tiap mode */}
           {mode === 'text' ? (
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 space-y-2.5">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-deep/60 p-3.5 text-sm">
+                <input
+                  type="checkbox"
+                  checked={includeImages}
+                  onChange={(e) => setIncludeImages(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded accent-iris"
+                />
+                <span>
+                  <b className="block font-medium text-ink">Sertakan gambar &amp; tanda tangan (TTD/logo) ke dalam Word</b>
+                  <span className="text-xs text-ink2">Gambar PNG/JPG yang ditempel sebelum jadi PDF (seperti tanda tangan, stempel, dan logo) otomatis disisipkan pada posisinya di Word sekaligus bisa diunduh terpisah sebagai PNG.</span>
+                </span>
+              </label>
               <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-deep/60 p-3.5 text-sm">
                 <input
                   type="checkbox"
@@ -226,7 +322,7 @@ export default function PdfToWordTool() {
               <p className="flex items-start gap-1.5 text-xs text-ink2">
                 <Info className="mt-0.5 h-3.5 w-3.5 flex-none" />
                 <span>
-                  Teks, heading, cetak tebal/miring, dan tabel sederhana dikonversi agar bisa diedit. Untuk PDF hasil scan penuh (tanpa OCR) atau desain poster yang rumit, gunakan mode <b>Pertahankan Tata Letak</b>.
+                  Teks, heading, tabel sederhana, dan gambar tertanam (PNG transparan/JPG) dikonversi agar bisa diedit di Word. Untuk dokumen desain penuh atau scan utuh, gunakan mode <b>Pertahankan Tata Letak</b>.
                 </span>
               </p>
             </div>
@@ -246,7 +342,9 @@ export default function PdfToWordTool() {
               </div>
               <p className="flex items-start gap-1.5 text-xs text-ink2">
                 <Info className="mt-0.5 h-3.5 w-3.5 flex-none" />
-                Setiap halaman PDF diubah menjadi gambar tajam yang pas dengan ukuran & orientasi halaman Word (potret/lanskap). Teks di dalam gambar tidak dapat diedit langsung.
+                <span>
+                  Setiap halaman PDF diubah menjadi gambar tajam yang pas dengan ukuran &amp; orientasi halaman Word (potret/lanskap). Jika ada tanda tangan atau logo tertanam di PDF, gambarnya tetap ditampilkan di bawah untuk diunduh.
+                </span>
               </p>
             </div>
           )}
@@ -315,7 +413,7 @@ export default function PdfToWordTool() {
         </div>
       )}
 
-      {/* Langkah 3: Hasil & Unduh */}
+      {/* Langkah 3: Hasil Word & Unduh */}
       {result && doc && (
         <div className="fade-up rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-linemuted sm:p-6" data-testid="word-result">
           <div className="flex flex-wrap items-start gap-4">
@@ -328,12 +426,13 @@ export default function PdfToWordTool() {
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {result.filename} • {formatBytes(result.blob.size)}
               </span>
-              <p className="mt-2 text-sm text-ink2">
+              <p className="mt-2 text-sm text-ink2" data-testid="word-summary">
                 {result.pages} halaman
                 {result.mode === 'text' ? (
                   <>
                     {result.textPages > 0 && ` • ${result.textPages} halaman teks (~${result.totalWords.toLocaleString('id-ID')} kata)`}
                     {result.tablesDetected > 0 && ` • ${result.tablesDetected} tabel`}
+                    {result.embeddedImagesCount > 0 && ` • ${result.embeddedImagesCount} gambar/TTD tersisip`}
                     {result.imagePages > 0 && ` • ${result.imagePages} halaman scan sebagai gambar`}
                   </>
                 ) : (
@@ -378,9 +477,104 @@ export default function PdfToWordTool() {
         </div>
       )}
 
+      {/* Langkah 4: Galeri Gambar & Tanda Tangan yang Diekstrak dari PDF */}
+      {result && doc && imgGallery.length > 0 && (
+        <div className="fade-up rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-linemuted sm:p-6" data-testid="extracted-images">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="font-semibold text-ink">
+                Gambar &amp; Tanda Tangan Ditemukan ({imgGallery.length})
+              </h3>
+              <p className="mt-1 text-xs text-ink2">
+                Ambil langsung gambar tanda tangan (TTD), stempel, logo, atau foto dari PDF sebagai file PNG. Jika asalnya berlatar putih (JPG), klik <b>Hapus Latar Putih</b> agar menjadi PNG transparan.
+              </p>
+            </div>
+            {imgGallery.length > 1 && (
+              <button
+                onClick={downloadAllImagesZip}
+                disabled={zippingImgs}
+                data-testid="download-all-images"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-iris bg-tagiris/40 px-4 py-2 text-xs font-medium text-lv transition hover:border-orchid hover:bg-tagiris disabled:opacity-50"
+              >
+                {zippingImgs ? <Loader2 className="h-4 w-4 animate-spin" /> : <Package className="h-4 w-4" />}
+                Unduh Semua Gambar (ZIP)
+              </button>
+            )}
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {imgGallery.map((it) => {
+              const activeUrl = it.useClean && it.cleanUrl ? it.cleanUrl : it.origUrl
+              const activeBlob = it.useClean && it.cleanBlob ? it.cleanBlob : it.blob
+              const dlName = imageExtractName(doc.file.name, it.pageNo, it.indexInPage, it.useClean && !!it.cleanBlob)
+              const isTransparent = it.hasTransparency || (it.useClean && !!it.cleanBlob)
+
+              return (
+                <div
+                  key={it.id}
+                  data-testid={`extracted-img-${it.id}`}
+                  className="flex flex-col overflow-hidden rounded-xl border border-line bg-deep"
+                >
+                  <div
+                    className="relative flex h-36 items-center justify-center p-3"
+                    style={checkerStyle}
+                  >
+                    <img
+                      src={activeUrl}
+                      alt={`Gambar ${it.indexInPage} halaman ${it.pageNo}`}
+                      className="max-h-full max-w-full object-contain"
+                    />
+                    <span className="absolute left-2 top-2 rounded-full bg-surface/90 px-2 py-0.5 text-[10px] font-semibold text-ink ring-1 ring-line">
+                      Hal. {it.pageNo}
+                    </span>
+                    {isTransparent && (
+                      <span className="absolute right-2 top-2 rounded-full bg-okbg px-2 py-0.5 text-[10px] font-semibold text-ok">
+                        Transparan
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-1 flex-col gap-2.5 p-3">
+                    <div className="flex items-center justify-between text-xs text-ink2">
+                      <span>{it.pixelWidth} × {it.pixelHeight} px</span>
+                      <span>{formatBytes(activeBlob.size)}</span>
+                    </div>
+
+                    {!it.hasTransparency && (
+                      <button
+                        onClick={() => toggleRemoveBg(it.id)}
+                        disabled={it.cleaning}
+                        data-testid={`remove-bg-${it.id}`}
+                        className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                          it.useClean
+                            ? 'border-orchid bg-tagiris text-lv'
+                            : 'border-line bg-surface text-ink2 hover:border-orchid hover:text-ink'
+                        }`}
+                      >
+                        {it.cleaning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                        {it.useClean ? 'Latar Putih Dihapus (Batal)' : 'Hapus Latar Putih'}
+                      </button>
+                    )}
+
+                    <button
+                      onClick={() => download(activeBlob, dlName)}
+                      data-testid={`download-img-${it.id}`}
+                      className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-iris px-3 py-2 text-xs font-medium text-white transition hover:bg-violet"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Unduh PNG
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
       <p className="pb-6 pt-2 text-center text-xs text-muted">
         <FileOutput className="mr-1 inline h-3.5 w-3.5" />
-        Konversi PDF ke Word berjalan 100% di browser Anda — dokumen tidak pernah diunggah ke server.
+        Konversi PDF ke Word &amp; ekstraksi gambar berjalan 100% di browser Anda — dokumen tidak pernah diunggah ke server.
       </p>
     </div>
   )

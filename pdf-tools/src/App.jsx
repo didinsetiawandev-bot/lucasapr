@@ -28,7 +28,11 @@ const initialTab = /\/tools\/image|#gambar/.test(route)
   ? 'gambar'
   : /\/tools\/pdf-to-word|\/pdf-to-word|#word/.test(route)
     ? 'word'
-    : 'pdf'
+    : /#gabung/.test(route)
+      ? 'gabung'
+      : /#kelola/.test(route)
+        ? 'kelola'
+        : 'pdf'
 
 export default function App() {
   // /tools/image/ -> tab gambar; /tools/pdf-to-word/ -> tab PDF ke Word; selain itu tab PDF
