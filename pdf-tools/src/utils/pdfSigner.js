@@ -107,60 +107,224 @@ export async function cropCanvasToPng(srcCanvas, pad = 10) {
   return { blob, bytes, width: sw, height: sh, aspect: sw / sh }
 }
 
-/** Hapus latar belakang putih dari canvas gambar TTD menjadi transparan halus. */
-function stripWhiteInPlace(ctx, w, h) {
+/**
+ * Estimasi warna latar kertas lokal (tahan bayangan, kertas abu-abu, pencahayaan tidak merata)
+ * lalu ekstrak tinta tanda tangan menjadi PNG transparan bertepi halus.
+ */
+function removeBackgroundInPlace(ctx, w, h, { sensitivity = 50, inkMode = 'original' } = {}) {
   const imgData = ctx.getImageData(0, 0, w, h)
   const d = imgData.data
-  const WHITE_CUT = 240
-  const SOFT_START = 195
-  const SPAN = WHITE_CUT - SOFT_START
 
-  for (let i = 0; i < d.length; i += 4) {
-    const a = d[i + 3]
-    if (a === 0) continue
-    const r = d[i], g = d[i + 1], b = d[i + 2]
-    const lum = 0.299 * r + 0.587 * g + 0.114 * b
-    const chroma = Math.max(r, g, b) - Math.min(r, g, b)
+  // 1. Bangun peta latar lokal (grid sel ~4% dimensi gambar) menggunakan persentil ke-80 kecerahan per sel.
+  // Karena goresan tinta jauh lebih sempit dibanding ukuran sel, persentil 80 selalu menangkap warna kertas lokal.
+  const cellSize = Math.max(18, Math.round(Math.max(w, h) / 26))
+  const gw = Math.max(4, Math.ceil(w / cellSize))
+  const gh = Math.max(4, Math.ceil(h / cellSize))
+  let bgR = new Float32Array(gw * gh)
+  let bgG = new Float32Array(gw * gh)
+  let bgB = new Float32Array(gw * gh)
 
-    if (lum >= WHITE_CUT && chroma <= 22) {
-      d[i + 3] = 0
-    } else if (lum > SOFT_START && chroma <= 28) {
-      const t = (WHITE_CUT - lum) / SPAN
-      const newA = Math.max(0, Math.min(255, Math.round(a * t)))
-      const denom = Math.max(0.15, t)
-      d[i] = Math.max(0, Math.min(255, Math.round((r - 255 * (1 - t)) / denom)))
-      d[i + 1] = Math.max(0, Math.min(255, Math.round((g - 255 * (1 - t)) / denom)))
-      d[i + 2] = Math.max(0, Math.min(255, Math.round((b - 255 * (1 - t)) / denom)))
-      d[i + 3] = newA
+  const samples = []
+  for (let gy = 0; gy < gh; gy++) {
+    const y0 = Math.floor((gy * h) / gh)
+    const y1 = Math.min(h, Math.floor(((gy + 1) * h) / gh))
+    const stepY = Math.max(1, Math.floor((y1 - y0) / 8))
+    for (let gx = 0; gx < gw; gx++) {
+      const x0 = Math.floor((gx * w) / gw)
+      const x1 = Math.min(w, Math.floor(((gx + 1) * w) / gw))
+      const stepX = Math.max(1, Math.floor((x1 - x0) / 8))
+      samples.length = 0
+
+      for (let y = y0; y < y1; y += stepY) {
+        for (let x = x0; x < x1; x += stepX) {
+          const i = (y * w + x) * 4
+          if (d[i + 3] < 20) continue
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]
+          samples.push({ lum, r: d[i], g: d[i + 1], b: d[i + 2] })
+        }
+      }
+
+      const idx = gy * gw + gx
+      if (!samples.length) {
+        bgR[idx] = bgG[idx] = bgB[idx] = 255
+      } else {
+        samples.sort((a, b) => a.lum - b.lum)
+        const pick = samples[Math.min(samples.length - 1, Math.floor(samples.length * 0.8))]
+        bgR[idx] = pick.r
+        bgG[idx] = pick.g
+        bgB[idx] = pick.b
+      }
     }
   }
+
+  // Haluskan peta latar lokal (2 pass box-blur 3x3) agar gradien bayangan mulus tanpa batas kotak
+  for (let pass = 0; pass < 2; pass++) {
+    const nR = new Float32Array(gw * gh)
+    const nG = new Float32Array(gw * gh)
+    const nB = new Float32Array(gw * gh)
+    for (let gy = 0; gy < gh; gy++) {
+      for (let gx = 0; gx < gw; gx++) {
+        let sr = 0, sg = 0, sb = 0, cnt = 0
+        for (let dy = -1; dy <= 1; dy++) {
+          const ny = gy + dy
+          if (ny < 0 || ny >= gh) continue
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = gx + dx
+            if (nx < 0 || nx >= gw) continue
+            const k = ny * gw + nx
+            sr += bgR[k]; sg += bgG[k]; sb += bgB[k]; cnt++
+          }
+        }
+        const k = gy * gw + gx
+        nR[k] = sr / cnt; nG[k] = sg / cnt; nB[k] = sb / cnt
+      }
+    }
+    bgR = nR; bgG = nG; bgB = nB
+  }
+
+  // Helper interpolasi bilinear peta latar pada posisi piksel (x, y)
+  const sampleBg = (x, y) => {
+    const fx = (x / Math.max(1, w - 1)) * (gw - 1)
+    const fy = (y / Math.max(1, h - 1)) * (gh - 1)
+    const x0 = Math.floor(fx), y0 = Math.floor(fy)
+    const x1 = Math.min(gw - 1, x0 + 1), y1 = Math.min(gh - 1, y0 + 1)
+    const tx = fx - x0, ty = fy - y0
+    const i00 = y0 * gw + x0, i10 = y0 * gw + x1, i01 = y1 * gw + x0, i11 = y1 * gw + x1
+    const w00 = (1 - tx) * (1 - ty), w10 = tx * (1 - ty), w01 = (1 - tx) * ty, w11 = tx * ty
+    return [
+      bgR[i00] * w00 + bgR[i10] * w10 + bgR[i01] * w01 + bgR[i11] * w11,
+      bgG[i00] * w00 + bgG[i10] * w10 + bgG[i01] * w01 + bgG[i11] * w11,
+      bgB[i00] * w00 + bgB[i10] * w10 + bgB[i01] * w01 + bgB[i11] * w11,
+    ]
+  }
+
+  // 2. Hitung skor tinta (relatif terhadap latar lokal) untuk tiap piksel & kalibrasi noise kertas tepi
+  const inkMap = new Float32Array(w * h)
+  const borderInks = []
+  const padX = Math.max(4, Math.floor(w * 0.05))
+  const padY = Math.max(4, Math.floor(h * 0.05))
+
+  for (let y = 0; y < h; y++) {
+    const onBorderY = y < padY || y >= h - padY
+    for (let x = 0; x < w; x++) {
+      const p = y * w + x
+      const i = p * 4
+      if (d[i + 3] === 0) continue
+
+      const [lr, lg, lb] = sampleBg(x, y)
+      const bgLum = Math.max(32, 0.299 * lr + 0.587 * lg + 0.114 * lb)
+      const r = d[i], g = d[i + 1], b = d[i + 2]
+      const pxLum = 0.299 * r + 0.587 * g + 0.114 * b
+
+      const relDark = Math.max(0, bgLum - pxLum) / bgLum
+      const colorDist = Math.hypot(r - lr, g - lg, b - lb) / 255
+      const ink = Math.max(relDark, colorDist * 0.9)
+      inkMap[p] = ink
+
+      if ((onBorderY || x < padX || x >= w - padX) && (p & 3) === 0 && ink < 0.35) {
+        borderInks.push(ink)
+      }
+    }
+  }
+
+  // Persentil ke-92 noise kertas di tepi gambar menjadi lantai dasar pembersihan otomatis
+  let noiseFloor = 0.05
+  if (borderInks.length >= 16) {
+    borderInks.sort((a, b) => a - b)
+    noiseFloor = Math.max(0.04, Math.min(0.22, borderInks[Math.floor(borderInks.length * 0.92)]))
+  }
+
+  const sens = Math.max(0, Math.min(100, Number(sensitivity) ?? 50))
+  const shift = ((sens - 50) / 50) * 0.20
+  const lo = Math.max(0.03, Math.min(0.58, noiseFloor + 0.055 + shift))
+  const hi = Math.min(0.90, lo + 0.14)
+  const span = Math.max(0.02, hi - lo)
+
+  // 3. Terapkan alpha halus + pulihkan warna tinta asli tanpa halo abu-abu
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = y * w + x
+      const i = p * 4
+      const a = d[i + 3]
+      if (a === 0) continue
+
+      const ink = inkMap[p]
+      if (ink <= lo) {
+        d[i + 3] = 0
+        continue
+      }
+
+      const t = ink >= hi ? 1 : (ink - lo) / span
+      const newA = Math.max(0, Math.min(255, Math.round(a * t)))
+      d[i + 3] = newA
+
+      if (inkMode === 'black') {
+        d[i] = 17; d[i + 1] = 24; d[i + 2] = 39
+      } else if (inkMode === 'blue') {
+        d[i] = 29; d[i + 1] = 78; d[i + 2] = 216
+      } else if (t < 1) {
+        // Hilangkan campuran warna latar kertas lokal (un-premultiply) di tepi anti-alias
+        const [lr, lg, lb] = sampleBg(x, y)
+        const denom = Math.max(0.22, t)
+        d[i] = Math.max(0, Math.min(255, Math.round((d[i] - lr * (1 - t)) / denom)))
+        d[i + 1] = Math.max(0, Math.min(255, Math.round((d[i + 1] - lg * (1 - t)) / denom)))
+        d[i + 2] = Math.max(0, Math.min(255, Math.round((d[i + 2] - lb * (1 - t)) / denom)))
+      }
+    }
+  }
+
+  // 4. Bersihkan bintik noise tunggal 1px (debu kamera/artefak JPEG) tanpa menghapus titik tanda tangan asli
+  const alphaCopy = new Uint8Array(w * h)
+  for (let p = 0; p < w * h; p++) alphaCopy[p] = d[p * 4 + 3]
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const p = y * w + x
+      if (alphaCopy[p] === 0) continue
+      let nb = 0
+      if (alphaCopy[p - w - 1] > 20) nb++
+      if (alphaCopy[p - w] > 20) nb++
+      if (alphaCopy[p - w + 1] > 20) nb++
+      if (alphaCopy[p - 1] > 20) nb++
+      if (alphaCopy[p + 1] > 20) nb++
+      if (alphaCopy[p + w - 1] > 20) nb++
+      if (alphaCopy[p + w] > 20) nb++
+      if (alphaCopy[p + w + 1] > 20) nb++
+      if (nb <= 1) d[p * 4 + 3] = 0
+    }
+  }
+
   ctx.putImageData(imgData, 0, 0)
 }
 
-/** Analisis apakah gambar TTD yang diunggah memiliki latar belakang putih polos (mis. dari JPG / foto kertas). */
-function detectWhiteBg(ctx, w, h) {
+/** Deteksi apakah gambar unggahan memiliki latar belakang tidak transparan (kertas putih, abu-abu, atau foto kamera). */
+function detectOpaqueBg(ctx, w, h) {
   const d = ctx.getImageData(0, 0, w, h).data
   const stepX = Math.max(1, Math.floor(w / 50))
   const stepY = Math.max(1, Math.floor(h / 50))
-  let borderWhite = 0, borderTotal = 0, transparentPx = 0
+  let borderTotal = 0, transparentPx = 0
 
   const check = (x, y) => {
-    const i = (y * w + x) * 4
     borderTotal++
-    if (d[i + 3] < 240) { transparentPx++; return }
-    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]
-    const chroma = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])
-    if (lum >= 232 && chroma <= 24) borderWhite++
+    if (d[(y * w + x) * 4 + 3] < 240) transparentPx++
   }
   for (let x = 0; x < w; x += stepX) { check(x, 0); check(x, h - 1) }
   for (let y = 0; y < h; y += stepY) { check(0, y); check(w - 1, y) }
 
-  if (borderTotal > 0 && transparentPx / borderTotal >= 0.15) return false
-  return borderTotal > 0 && borderWhite / borderTotal >= 0.65
+  // Jika kurang dari 15% piksel tepi yang transparan -> gambar belum transparan (punya background)
+  return borderTotal > 0 && transparentPx / borderTotal < 0.15
 }
 
-/** Muat gambar tanda tangan unggahan pengguna (PNG/JPG/WebP) dengan opsi hapus latar putih & rotasi sudut. */
-export async function prepareUploadedSignature(file, { removeWhite = null, angle = 0 } = {}) {
+export const UPLOAD_INK_MODES = [
+  { id: 'original', label: 'Asli' },
+  { id: 'black', label: 'Hitam Pekat' },
+  { id: 'blue', label: 'Biru Tinta' },
+]
+
+/** Muat gambar tanda tangan unggahan pengguna (PNG/JPG/WebP) dengan hapus background adaptif & rotasi. */
+export async function prepareUploadedSignature(
+  file,
+  { removeBg = null, sensitivity = 50, inkMode = 'original', angle = 0 } = {},
+) {
   const url = URL.createObjectURL(file)
   try {
     const img = await new Promise((resolve, reject) => {
@@ -180,9 +344,9 @@ export async function prepareUploadedSignature(file, { removeWhite = null, angle
     const ctx = c.getContext('2d', { willReadFrequently: true })
     ctx.drawImage(img, 0, 0, w, h)
 
-    const hasWhiteBg = detectWhiteBg(ctx, w, h)
-    const shouldStrip = removeWhite === null ? hasWhiteBg : removeWhite
-    if (shouldStrip) stripWhiteInPlace(ctx, w, h)
+    const hasOpaqueBg = detectOpaqueBg(ctx, w, h)
+    const shouldStrip = removeBg === null ? hasOpaqueBg : removeBg
+    if (shouldStrip) removeBackgroundInPlace(ctx, w, h, { sensitivity, inkMode })
 
     const normAngle = normalizeAngle(angle)
     const workCanvas = normAngle !== 0 ? rotateCanvas(c, normAngle) : c
@@ -190,9 +354,18 @@ export async function prepareUploadedSignature(file, { removeWhite = null, angle
 
     const cropped = await cropCanvasToPng(workCanvas, 8)
     workCanvas.width = workCanvas.height = 0
-    if (!cropped) throw new FriendlyError('Gambar tampak kosong setelah diproses. Coba matikan opsi hapus latar putih atau pilih gambar lain.')
+    if (!cropped) {
+      throw new FriendlyError('Gambar tampak kosong setelah penghapusan background. Coba turunkan slider Kepekaan atau matikan Hapus Background.')
+    }
 
-    return { ...cropped, hasWhiteBg, removedWhite: shouldStrip, angle: normAngle }
+    return {
+      ...cropped,
+      hasOpaqueBg,
+      removedBg: shouldStrip,
+      sensitivity,
+      inkMode,
+      angle: normAngle,
+    }
   } finally {
     URL.revokeObjectURL(url)
   }

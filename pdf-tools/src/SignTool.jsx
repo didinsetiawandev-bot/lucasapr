@@ -27,6 +27,7 @@ import { formatBytes } from './utils/format'
 import { isPdfFile, openPdf, renderThumb } from './utils/pdfTools'
 import {
   TYPED_STYLES,
+  UPLOAD_INK_MODES,
   cropCanvasToPng,
   normalizeAngle,
   prepareUploadedSignature,
@@ -92,13 +93,16 @@ export default function SignTool() {
   const drawingRef = useRef(false)
   const padCanvasRef = useRef(null)
 
-  // Unggah gambar TTD + rotasi sebelum dipasang
+  // Unggah gambar TTD + hapus background adaptif & rotasi sebelum dipasang
   const [uploadFile, setUploadFile] = useState(null)
-  const [uploadPreview, setUploadPreview] = useState(null) // { url, blob, bytes, width, height, aspect, hasWhiteBg, removedWhite, angle }
-  const [uploadRemoveWhite, setUploadRemoveWhite] = useState(true)
+  const [uploadPreview, setUploadPreview] = useState(null)
+  const [uploadRemoveBg, setUploadRemoveBg] = useState(true)
+  const [uploadSensitivity, setUploadSensitivity] = useState(50)
+  const [uploadInkMode, setUploadInkMode] = useState('original')
   const [uploadAngle, setUploadAngle] = useState(0)
   const [uploadErr, setUploadErr] = useState('')
   const sigInputRef = useRef(null)
+  const uploadReqRef = useRef(0)
 
   // Ketik TTD / nama / tanggal
   const [typedText, setTypedText] = useState('')
@@ -280,30 +284,50 @@ export default function SignTool() {
 
   const onPadUp = () => { drawingRef.current = false }
 
-  // Upload file gambar TTD + opsi hapus latar putih & rotasi
-  const processUploadedSig = async (file, forceRemoveWhite, angle) => {
+  // Upload file gambar TTD + opsi hapus background adaptif (foto kertas abu-abu/bayangan/putih) & rotasi
+  const processUploadedSig = async (
+    file,
+    { removeBg = null, sensitivity = uploadSensitivity, inkMode = uploadInkMode, angle = uploadAngle } = {},
+  ) => {
     if (!file) return
+    const reqId = ++uploadReqRef.current
     setUploadErr('')
     try {
-      const res = await prepareUploadedSignature(file, { removeWhite: forceRemoveWhite, angle })
+      const res = await prepareUploadedSignature(file, { removeBg, sensitivity, inkMode, angle })
+      if (uploadReqRef.current !== reqId) return
       setUploadFile(file)
-      setUploadRemoveWhite(res.removedWhite)
+      setUploadRemoveBg(res.removedBg)
+      setUploadSensitivity(res.sensitivity)
+      setUploadInkMode(res.inkMode)
       setUploadAngle(res.angle)
       setUploadPreview({ ...res, url: URL.createObjectURL(res.blob) })
     } catch (e) {
+      if (uploadReqRef.current !== reqId) return
       setUploadErr(e.message || 'Gagal memuat gambar tanda tangan.')
     }
   }
 
-  const toggleUploadRemoveWhite = async () => {
+  const toggleUploadRemoveBg = async () => {
     if (!uploadFile) return
-    await processUploadedSig(uploadFile, !uploadRemoveWhite, uploadAngle)
+    await processUploadedSig(uploadFile, { removeBg: !uploadRemoveBg })
+  }
+
+  const changeUploadSensitivity = async (val) => {
+    setUploadSensitivity(val)
+    if (!uploadFile) return
+    await processUploadedSig(uploadFile, { removeBg: true, sensitivity: val })
+  }
+
+  const changeUploadInkMode = async (mode) => {
+    setUploadInkMode(mode)
+    if (!uploadFile) return
+    await processUploadedSig(uploadFile, { removeBg: true, inkMode: mode })
   }
 
   const rotateUploadedSig = async (nextAngle) => {
     if (!uploadFile) return
     const norm = normalizeAngle(nextAngle)
-    await processUploadedSig(uploadFile, uploadRemoveWhite, norm)
+    await processUploadedSig(uploadFile, { removeBg: uploadRemoveBg, angle: norm })
   }
 
   // Pasang sebuah signature asset ke halaman aktif
@@ -667,7 +691,7 @@ export default function SignTool() {
                     accept="image/png,image/jpeg,image/webp,image/bmp,image/gif"
                     onChange={(e) => {
                       const f = e.target.files?.[0]
-                      if (f) processUploadedSig(f, null, 0)
+                      if (f) processUploadedSig(f, { removeBg: null, sensitivity: 50, inkMode: 'original', angle: 0 })
                       e.target.value = ''
                     }}
                   />
@@ -741,17 +765,58 @@ export default function SignTool() {
                         </label>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={toggleUploadRemoveWhite}
-                        data-testid="sig-upload-remove-bg"
-                        className={`inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                          uploadRemoveWhite ? 'border-orchid bg-tagiris text-lv' : 'border-line bg-surface text-ink2 hover:border-orchid hover:text-ink'
-                        }`}
-                      >
-                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                        {uploadRemoveWhite ? 'Hapus Latar Putih: Aktif' : 'Hapus Latar Putih (Transparan)'}
-                      </button>
+                      {/* Kontrol Hapus Background (kertas putih, abu-abu, maupun foto kamera berbayang) */}
+                      <div className="space-y-2.5 rounded-lg border border-line/70 bg-surface/60 p-2.5">
+                        <button
+                          type="button"
+                          onClick={toggleUploadRemoveBg}
+                          data-testid="sig-upload-remove-bg"
+                          className={`inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                            uploadRemoveBg ? 'border-orchid bg-tagiris text-lv' : 'border-line bg-deep text-ink2 hover:border-orchid hover:text-ink'
+                          }`}
+                        >
+                          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                          {uploadRemoveBg ? 'Hapus Background: Aktif' : 'Hapus Background (Jadikan Transparan)'}
+                        </button>
+
+                        {uploadRemoveBg && (
+                          <div className="space-y-2 pt-0.5">
+                            <label className="block space-y-1 text-xs">
+                              <span className="flex items-center justify-between text-ink2">
+                                <span>Kepekaan hapus latar</span>
+                                <span data-testid="upload-sens-value" className="font-mono font-medium text-ink">{uploadSensitivity}%</span>
+                              </span>
+                              <input
+                                type="range"
+                                min="0"
+                                max="100"
+                                step="2"
+                                value={uploadSensitivity}
+                                data-testid="upload-sens-slider"
+                                onChange={(e) => changeUploadSensitivity(Number(e.target.value))}
+                                className="w-full accent-iris"
+                              />
+                            </label>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-[11px] text-ink2">Tinta:</span>
+                              {UPLOAD_INK_MODES.map((m) => (
+                                <button
+                                  key={m.id}
+                                  type="button"
+                                  data-testid={`upload-ink-${m.id}`}
+                                  onClick={() => changeUploadInkMode(m.id)}
+                                  className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                                    uploadInkMode === m.id ? 'bg-iris text-white' : 'bg-deep text-ink2 hover:text-ink'
+                                  }`}
+                                >
+                                  {m.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
 
                       <button
                         type="button"
@@ -764,7 +829,7 @@ export default function SignTool() {
                     </div>
                   ) : (
                     <p className="text-xs leading-relaxed text-ink2">
-                      Mendukung PNG transparan (termasuk hasil ekstraksi tab <b>PDF ke Word</b>) maupun foto TTD di kertas putih — latar putih otomatis dibersihkan dan gambar bisa diputar sesuai arah yang tepat.
+                      Mendukung PNG transparan maupun <b>foto kertas tanda tangan</b> (latar putih, abu-abu, atau berbayang) — background otomatis dibersihkan menjadi transparan dan gambar bisa diputar sesuai arah.
                     </p>
                   )}
                 </div>
