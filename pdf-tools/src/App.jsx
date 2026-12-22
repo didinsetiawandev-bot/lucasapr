@@ -135,22 +135,22 @@ export default function App() {
         Lewati ke alat utama
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-line border-t-[3px] border-t-iris bg-surface">
+        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-2.5 sm:px-6">
           <a
             href="/"
-            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-iris px-3.5 py-1.5 text-sm font-medium text-lv transition-colors duration-200 hover:border-orchid hover:bg-iris/15 hover:text-orchid"
+            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-deep px-3.5 py-1.5 text-sm font-semibold text-ink transition-colors duration-200 hover:border-orchid hover:text-orchid"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Beranda
           </a>
 
           <span className="hidden h-4 w-px bg-line sm:block" aria-hidden="true" />
-          <span className="hidden font-mono text-[11px] uppercase tracking-[0.22em] text-orchid sm:inline">
+          <span className="hidden font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-orchid sm:inline">
             Alat Dokumen
           </span>
 
           <div className="ml-auto flex items-center gap-2.5">
-            <span className="hidden items-center gap-1.5 rounded-full bg-okbg px-3 py-1.5 text-xs font-medium text-ok md:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full bg-okbg px-3 py-1 text-xs font-semibold text-ok md:inline-flex">
               <ShieldCheck className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
               100% di browser · Tanpa upload
             </span>
@@ -158,7 +158,7 @@ export default function App() {
               type="button"
               onClick={toggleTheme}
               aria-label={light ? 'Ganti ke mode gelap' : 'Ganti ke mode terang'}
-              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-line text-lv transition-colors duration-200 hover:border-orchid hover:bg-raised hover:text-orchid"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line bg-deep text-ink transition-colors duration-200 hover:border-orchid hover:text-orchid"
             >
               {light ? <Moon className="h-4 w-4" aria-hidden="true" /> : <Sun className="h-4 w-4" aria-hidden="true" />}
             </button>
@@ -166,8 +166,8 @@ export default function App() {
         </div>
       </header>
 
-      <section className="border-b border-line/60 bg-deep/35">
-        <div className="mx-auto max-w-5xl px-4 pb-5 pt-6 sm:px-6 sm:pt-7">
+      <section className="border-b border-line bg-surface">
+        <div className="mx-auto max-w-5xl px-4 pb-4 pt-5 sm:px-6 sm:pb-5 sm:pt-6">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
               <h1

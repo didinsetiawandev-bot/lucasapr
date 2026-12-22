@@ -4,28 +4,22 @@
 @tailwind utilities;
 
 body { @apply bg-bg text-ink antialiased font-sans; }
-html.light-theme body {
-  background-image: linear-gradient(135deg, #FFF0FD 0%, #F5EBFF 50%, #EDF4FF 100%);
-  background-attachment: fixed;
-}
-::selection { background: #5D3FD3; color: #E6E6FA; }
+::selection { background: rgb(var(--c-iris)); color: #FFFFFF; }
 
 :focus-visible {
   outline: 2px solid rgb(var(--c-orchid));
   outline-offset: 2px;
 }
 
-.bg-grad { background-image: var(--grad-primary); }
-.text-grad {
-  background-image: var(--grad-text);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
+/* Flat solid accent (menggantikan gradien AI agar selaras dengan palet FPL) */
+.bg-grad { background-color: rgb(var(--c-iris)); }
+.text-grad { color: rgb(var(--c-orchid)); }
 
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
-.fade-up { animation: fadeUp .28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.fade-up { animation: fadeUp .24s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
 @keyframes indeterminate {
   0% { margin-left: -40%; }

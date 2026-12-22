@@ -1,65 +1,62 @@
-/* Token warna: dark = :root portofolio, light = body.light-theme portofolio (index.html) */
+/* Token warna FPL (Fantasy Premier League inspired): flat, bersih, tanpa gradien AI.
+   Dark = :root, Light = html.light-theme (default saat pertama dibuka). */
 :root {
-  --c-bg: 48 25 52; /* #301934 */
-  --c-surface: 72 50 72; /* #483248 */
-  --c-raised: 81 65 79; /* #51414F */
-  --c-deep: 38 21 42; /* #26152A */
-  --c-line: 112 41 99; /* #702963 */
-  --c-linesubtle: 103 49 71; /* #673147 */
-  --c-linemuted: 81 65 79; /* #51414F */
-  --c-ink: 230 230 250; /* #E6E6FA */
-  --c-ink2: 189 181 213; /* #BDB5D5 */
-  --c-muted: 170 152 169; /* #AA98A9 */
-  --c-faint: 145 95 109; /* #915F6D */
-  --c-iris: 93 63 211; /* #5D3FD3 */
-  --c-violet: 127 0 255; /* #7F00FF */
-  --c-orchid: 218 112 214; /* #DA70D6 */
-  --c-pink: 159 43 104; /* #9F2B68 */
-  --c-warmdark: 119 7 55; /* #770737 */
-  --c-warmmid: 128 0 32; /* #800020 */
-  --c-warmrose: 170 51 106; /* #AA336A */
-  --c-lv: 207 159 255; /* #CF9FFF */
-  --c-tagiris: 59 42 138; /* #3B2A8A */
-  --c-tagwarm: 90 21 53; /* #5A1535 */
-  --c-err: 255 163 184; /* #FFA3B8 */
-  --c-errbg: 90 21 53; /* #5A1535 */
-  --c-ok: 142 230 192; /* #8EE6C0 */
-  --c-okbg: 23 65 58; /* #17413A */
+  --c-bg: 28 0 32; /* #1C0020 */
+  --c-surface: 41 8 46; /* #29082E */
+  --c-raised: 53 14 59; /* #350E3B */
+  --c-deep: 20 0 23; /* #140017 */
+  --c-line: 77 32 84; /* #4D2054 */
+  --c-linesubtle: 59 22 65; /* #3B1641 */
+  --c-linemuted: 67 27 74; /* #431B4A */
+  --c-ink: 246 244 249; /* #F6F4F9 */
+  --c-ink2: 209 197 218; /* #D1C5DA */
+  --c-muted: 167 151 180; /* #A797B4 */
+  --c-faint: 132 114 146; /* #847292 */
+  --c-iris: 122 46 255; /* #7A2EFF */
+  --c-violet: 145 82 255; /* #9152FF */
+  --c-orchid: 199 158 255; /* #C79EFF */
+  --c-pink: 201 24 99; /* #C91863 */
+  --c-warmdark: 59 16 48; /* #3B1030 */
+  --c-warmmid: 184 20 88; /* #B81458 */
+  --c-warmrose: 201 24 99; /* #C91863 */
+  --c-lv: 199 158 255; /* #C79EFF */
+  --c-tagiris: 54 19 71; /* #361347 */
+  --c-tagwarm: 69 16 52; /* #451034 */
+  --c-err: 255 154 186; /* #FF9ABA */
+  --c-errbg: 78 14 42; /* #4E0E2A */
+  --c-ok: 0 255 135; /* #00FF87 — FPL mint */
+  --c-okbg: 8 58 39; /* #083A27 */
   --c-warn: 245 213 138; /* #F5D58A */
-  --c-warnbg: 77 58 30; /* #4D3A1E */
-  --grad-primary: linear-gradient(135deg, #7F00FF 0%, #DA70D6 50%, #9F2B68 100%);
-  --grad-text: linear-gradient(120deg, #7F00FF 0%, #BF40BF 40%, #DA70D6 70%, #9F2B68 100%);
+  --c-warnbg: 72 52 24; /* #483418 */
   color-scheme: dark;
 }
 html.light-theme {
-  --c-bg: 245 235 255; /* #F5EBFF */
+  --c-bg: 245 244 247; /* #F5F4F7 — clean neutral off-white */
   --c-surface: 255 255 255; /* #FFFFFF */
-  --c-raised: 250 245 255; /* #FAF5FF */
-  --c-deep: 243 232 255; /* #F3E8FF */
-  --c-line: 220 203 245; /* #DCCBF5 */
-  --c-linesubtle: 239 230 251; /* #EFE6FB */
-  --c-linemuted: 234 223 251; /* #EADFFB */
-  --c-ink: 45 10 53; /* #2D0A35 */
-  --c-ink2: 78 26 89; /* #4E1A59 */
-  --c-muted: 117 52 130; /* #753482 */
-  --c-faint: 158 92 168; /* #9E5CA8 */
-  --c-iris: 154 0 154; /* #9A009A */
-  --c-violet: 109 40 217; /* #6D28D9 */
-  --c-orchid: 139 92 246; /* #8B5CF6 */
-  --c-pink: 236 72 153; /* #EC4899 */
-  --c-warmdark: 255 240 246; /* #FFF0F6 */
-  --c-warmmid: 190 24 93; /* #BE185D */
-  --c-warmrose: 236 72 153; /* #EC4899 */
-  --c-lv: 109 40 217; /* #6D28D9 */
-  --c-tagiris: 237 228 253; /* #EDE4FD */
-  --c-tagwarm: 252 231 243; /* #FCE7F3 */
-  --c-err: 159 18 57; /* #9F1239 */
-  --c-errbg: 255 228 236; /* #FFE4EC */
-  --c-ok: 15 107 79; /* #0F6B4F */
-  --c-okbg: 221 245 234; /* #DDF5EA */
+  --c-raised: 250 249 252; /* #FAF9FC */
+  --c-deep: 239 235 244; /* #EFEBF4 */
+  --c-line: 222 214 230; /* #DED6E6 */
+  --c-linesubtle: 234 228 240; /* #EAE4F0 */
+  --c-linemuted: 228 221 236; /* #E4DDEC */
+  --c-ink: 36 0 40; /* #240028 */
+  --c-ink2: 74 56 82; /* #4A3852 */
+  --c-muted: 105 89 114; /* #695972 */
+  --c-faint: 128 113 138; /* #80718A */
+  --c-iris: 55 0 60; /* #37003C — Official Premier League Purple */
+  --c-violet: 82 0 89; /* #520059 — Hover plum */
+  --c-orchid: 110 30 255; /* #6E1EFF — Crisp electric purple accent */
+  --c-pink: 184 20 88; /* #B81458 — Restrained FPL crimson */
+  --c-warmdark: 250 236 242; /* #FAECF2 */
+  --c-warmmid: 184 20 88; /* #B81458 */
+  --c-warmrose: 184 20 88; /* #B81458 */
+  --c-lv: 55 0 60; /* #37003C */
+  --c-tagiris: 240 234 246; /* #F0EAF6 */
+  --c-tagwarm: 250 236 242; /* #FAECF2 */
+  --c-err: 166 16 70; /* #A61046 */
+  --c-errbg: 252 232 240; /* #FCE8F0 */
+  --c-ok: 0 110 60; /* #006E3C — FPL emerald */
+  --c-okbg: 227 248 238; /* #E3F8EE */
   --c-warn: 122 75 0; /* #7A4B00 */
-  --c-warnbg: 255 241 208; /* #FFF1D0 */
-  --grad-primary: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 50%, #EC4899 100%);
-  --grad-text: linear-gradient(120deg, #4C1D95 0%, #6D28D9 40%, #8B5CF6 70%, #D946EF 100%);
+  --c-warnbg: 255 243 214; /* #FFF3D6 */
   color-scheme: light;
 }
