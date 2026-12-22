@@ -8,7 +8,7 @@
         major: "S1 Akuntansi",
         semester: "Semester 2",
         location: "Semarang, Jawa Tengah",
-        email: "lucahsabrina@students.undip.ac.id",
+        email: "lucahsabrinar471h@gmail.com",
         bio: "Saya Sabrina, mahasiswi Akuntansi semester 2 di Universitas Diponegoro. Saya percaya bahwa angka adalah bahasa universal, dan saya belajar membacanya setiap hari — dengan presisi, dengan rasa penasaran, dan dengan semangat yang tidak padam.",
         cv_url: "#"
       },
@@ -43,7 +43,7 @@
       social: [
         { platform: "linkedin", url: "https://www.linkedin.com/in/lspusparatih/", label: "LinkedIn" },
         { platform: "github", url: "https://github.com/lspusparatih", label: "GitHub" },
-        { platform: "email", url: "mailto:lucahsabrina@students.undip.ac.id", label: "Email" }
+        { platform: "email", url: "mailto:lucahsabrinar471h@gmail.com", label: "Email" }
       ]
     };
 
@@ -171,8 +171,9 @@
       document.getElementById('identitas-major').innerText = iden.major || '';
       document.getElementById('identitas-semester').innerText = iden.semester || '';
       
-      document.getElementById('identitas-email').innerText = iden.email || '';
-      document.getElementById('kontak-email').innerText = iden.email || '';
+      const siteEmail = 'lucahsabrinar471h@gmail.com';
+      document.getElementById('identitas-email').innerText = siteEmail;
+      document.getElementById('kontak-email').innerText = siteEmail;
       document.getElementById('kontak-univ').innerText = iden.university || '';
       document.getElementById('kontak-location').innerText = iden.location || '';
       
@@ -206,7 +207,7 @@
 
       const emailBtn = document.getElementById('kontak-email-btn');
       if (emailBtn) {
-        emailBtn.setAttribute('href', `mailto:${iden.email || ''}`);
+        emailBtn.setAttribute('href', `mailto:${siteEmail}`);
         const emailObj = data.social.find(s => s && s.platform && s.platform.toLowerCase() === 'email');
         if (emailObj) {
           const label = emailBtn.querySelector('.btn-label');

@@ -208,7 +208,7 @@ section {
   background: var(--surface);
   border-top: 3px solid var(--accent-iris);
   border-bottom: 1px solid var(--border);
-  z-index: 900;
+  z-index: 1100;
   transition: background var(--transition-speed), box-shadow var(--transition-speed);
 }
 
@@ -295,15 +295,23 @@ body:not(.light-theme) .nav-logo {
 /* Mobile Toggle Hamburger */
 .nav-toggle {
   display: none;
-  background: none;
-  border: none;
+  background: var(--surface-deep);
+  border: 1px solid var(--border);
+  border-radius: 8px;
   cursor: pointer;
   flex-direction: column;
   justify-content: space-between;
-  width: 24px;
-  height: 18px;
-  z-index: 1001;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 9px 7px;
   position: relative;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.nav-toggle:hover {
+  border-color: var(--accent-orchid);
+  background: var(--surface-raised);
 }
 
 .nav-toggle .bar {
@@ -311,11 +319,20 @@ body:not(.light-theme) .nav-logo {
   height: 2px;
   background-color: var(--text-primary);
   border-radius: 2px;
-  transition: all var(--transition-speed) ease-in-out;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease, background-color 150ms ease;
+}
+
+.nav-toggle.open {
+  background: var(--accent-iris);
+  border-color: var(--accent-iris);
+}
+
+.nav-toggle.open .bar {
+  background-color: #FFFFFF;
 }
 
 .nav-toggle.open .bar:nth-child(1) {
-  transform: translateY(8px) rotate(45deg);
+  transform: translateY(7px) rotate(45deg);
 }
 
 .nav-toggle.open .bar:nth-child(2) {
@@ -323,44 +340,110 @@ body:not(.light-theme) .nav-logo {
 }
 
 .nav-toggle.open .bar:nth-child(3) {
-  transform: translateY(-8px) rotate(-45deg);
+  transform: translateY(-7px) rotate(-45deg);
 }
 
+/* Mobile Slide-down Sheet + Clickable Dim Backdrop */
 .mobile-menu {
   position: fixed;
-  top: 0;
+  top: 60px;
   left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: var(--bg);
-  z-index: 1000;
+  right: 0;
+  bottom: 0;
+  background: rgba(28, 0, 32, 0.42);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1050;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  transform: translateY(-100%);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 200ms ease, visibility 200ms ease;
 }
 
 .mobile-menu.open {
-  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .mobile-menu-links {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
+  gap: 4px;
+  width: 100%;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 14px 36px rgba(28, 0, 32, 0.16);
+  padding: 12px 16px 16px;
+  transform: translateY(-12px);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mobile-menu.open .mobile-menu-links {
+  transform: translateY(0);
 }
 
 .mobile-link {
-  font: 600 1.5rem var(--font-body);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font: 600 15.5px var(--font-body);
   color: var(--text-primary);
   text-decoration: none;
-  transition: color 150ms;
+  transition: background 150ms ease, color 150ms ease;
 }
 
-.mobile-link:hover {
+.mobile-link::after {
+  content: '→';
+  font-size: 14px;
+  color: var(--text-muted);
+  transition: transform 150ms ease, color 150ms ease;
+}
+
+.mobile-link:hover,
+.mobile-link:active {
+  background: var(--surface-deep);
+  color: var(--accent-iris);
+}
+
+body:not(.light-theme) .mobile-link:hover,
+body:not(.light-theme) .mobile-link:active {
   color: var(--accent-orchid);
+}
+
+.mobile-link:hover::after {
+  color: var(--accent-orchid);
+  transform: translateX(3px);
+}
+
+.mobile-menu-close {
+  margin-top: 8px;
+  padding: 11px 14px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-deep);
+  color: var(--text-secondary);
+  font: 600 13.5px var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+
+.mobile-menu-close:hover {
+  border-color: var(--accent-iris);
+  color: var(--text-primary);
+  background: var(--surface-raised);
 }
 
 @media (max-width: 768px) {
