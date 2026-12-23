@@ -12,10 +12,8 @@ function extractBetween(html, startStr, endStr) {
   return html.substring(s, e + endStr.length);
 }
 
-// ─── Extract blocks from index.html ───────────────────────────────────────────
-const cssStart = idx.indexOf('<style>');
-const cssEnd   = idx.indexOf('</style>') + 8;
-const cssBlock = idx.substring(cssStart, cssEnd);
+// ─── Styles & Interactive Bundle (Tailwind CSS + esbuild) ─────────────────────
+const cssBlock = `<link rel="stylesheet" href="assets/site.css">\n  <script src="assets/interactive.js" defer></script>`;
 
 // ─── Footer: read from shared _footer.html partial ────────────────────────────
 const footerBlock = fs.readFileSync('_footer.html', 'utf8');

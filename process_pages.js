@@ -12,10 +12,8 @@
 const fs = require('fs');
 const idx = fs.readFileSync('index.html', 'utf8');
 
-// ─── CSS: extract everything inside the single <style> block in <head>
-const cssStart = idx.indexOf('<style>');
-const cssEnd   = idx.indexOf('</style>') + 8;
-const cssBlock = idx.substring(cssStart, cssEnd);
+// ─── CSS & Interactive Bundle (Tailwind CSS + esbuild)
+const cssBlock = `<link rel="stylesheet" href="assets/site.css">\n  <script src="assets/interactive.js" defer></script>`;
 
 // ─── FOOTER
 const footerBlock = fs.readFileSync('_footer.html', 'utf8');

@@ -1,0 +1,4 @@
+node_modules/
+pdf-tools/node_modules/
+*.stackdump
+.DS_Store

@@ -1,0 +1,24 @@
+{
+  "name": "lucasapr-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portofolio Akuntansi Lucah Sabrina Puspa Ratih (Tailwind CSS + Interactive Accounting & Motion)",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/styles/main.css -o ./assets/site.css --minify",
+    "build:js": "esbuild ./src/interactive/index.js --bundle --minify --format=iife --target=es2020 --outfile=./assets/interactive.js",
+    "build": "npm run build:css && npm run build:js",
+    "watch:css": "tailwindcss -i ./src/styles/main.css -o ./assets/site.css --watch",
+    "build:tools": "cd pdf-tools && npm install && npm run build"
+  },
+  "dependencies": {
+    "countup.js": "^2.8.0",
+    "currency.js": "^2.0.4",
+    "gsap": "^3.12.5"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.20",
+    "esbuild": "^0.21.5",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.19"
+  }
+}
